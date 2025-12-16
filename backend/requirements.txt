@@ -1,0 +1,14 @@
+fastapi
+uvicorn
+redis
+pymongo
+motor
+pydantic
+pydantic-settings
+python-multipart
+pillow
+numpy
+python-dotenv
+pytest
+pytest-asyncio
+httpx
