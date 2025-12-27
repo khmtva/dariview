@@ -10,6 +10,12 @@ class MedicineUiModel {
   final String manufacturer;
   final double? price;
   final int stock;
+  final String? description;
+  final String? imageUrl;
+  final List<String> activeSubstances;
+  final bool prescriptionRequired;
+  final String? dosage;
+  final String? contraindications;
 
   const MedicineUiModel({
     required this.id,
@@ -17,6 +23,12 @@ class MedicineUiModel {
     required this.manufacturer,
     this.price,
     this.stock = 0,
+    this.description,
+    this.imageUrl,
+    this.activeSubstances = const [],
+    this.prescriptionRequired = false,
+    this.dosage,
+    this.contraindications,
   });
 
   factory MedicineUiModel.fromJson(Map<String, dynamic> json) {
@@ -37,12 +49,26 @@ class MedicineUiModel {
       stock = int.tryParse(stockValue) ?? 0;
     }
 
+    final activeSubstancesList = json['active_substances'];
+    List<String> activeSubstances = [];
+    if (activeSubstancesList is List) {
+      activeSubstances = activeSubstancesList
+          .whereType<String>()
+          .toList();
+    }
+
     return MedicineUiModel(
       id: (json['id'] ?? '').toString(),
       name: (json['name'] ?? '') as String,
       manufacturer: (json['manufacturer'] ?? '') as String,
       price: price,
       stock: stock,
+      description: json['description'] as String?,
+      imageUrl: json['image_url'] as String?,
+      activeSubstances: activeSubstances,
+      prescriptionRequired: json['prescription_required'] as bool? ?? false,
+      dosage: json['dosage'] as String?,
+      contraindications: json['contraindications'] as String?,
     );
   }
 }
@@ -55,6 +81,10 @@ class MedicineProvider extends ChangeNotifier {
 
   final List<MedicineUiModel> popularMedicines = [];
   final List<MedicineUiModel> searchResults = [];
+  MedicineUiModel? recognizedMedicine;
+  double? recognitionConfidence;
+  List<MedicineUiModel> medicineAnalogs = [];
+  MedicineUiModel? selectedMedicine;
 
   void initialize() {
     loadPopularMedicines();
@@ -179,5 +209,100 @@ class MedicineProvider extends ChangeNotifier {
       isLoading = false;
       notifyListeners();
     }
+  }
+
+  /// Распознать лекарство по изображению
+  /// [imagePath] - путь к файлу изображения
+  /// Возвращает true при успехе
+  Future<bool> recognizeMedicine(String imagePath) async {
+    try {
+      isLoading = true;
+      error = null;
+      recognizedMedicine = null;
+      recognitionConfidence = null;
+      notifyListeners();
+
+      final endpoint = '${AppConstants.apiVersion}/medicines/recognize';
+      final response = await _networkService.postMultipart(
+        endpoint,
+        imagePath,
+        fieldName: 'image',
+      );
+
+      final medicineData = response['medicine'] as Map<String, dynamic>?;
+      if (medicineData != null) {
+        recognizedMedicine = MedicineUiModel.fromJson(medicineData);
+        recognitionConfidence = (response['confidence'] as num?)?.toDouble();
+        return true;
+      }
+
+      error = 'Лекарство не распознано';
+      return false;
+    } catch (e) {
+      error = 'Ошибка распознавания: $e';
+      return false;
+    } finally {
+      isLoading = false;
+      notifyListeners();
+    }
+  }
+
+  /// Получить детальную информацию о лекарстве
+  Future<bool> loadMedicineDetails(String medicineId) async {
+    try {
+      isLoading = true;
+      error = null;
+      notifyListeners();
+
+      final endpoint = '${AppConstants.apiVersion}/medicines/$medicineId';
+      final response = await _networkService.get(endpoint);
+
+      selectedMedicine = MedicineUiModel.fromJson(response);
+      
+      // Загружаем аналоги
+      await loadMedicineAnalogs(medicineId);
+
+      return true;
+    } catch (e) {
+      error = 'Ошибка загрузки: $e';
+      return false;
+    } finally {
+      isLoading = false;
+      notifyListeners();
+    }
+  }
+
+  /// Получить аналоги лекарства
+  Future<void> loadMedicineAnalogs(String medicineId) async {
+    try {
+      final endpoint = '${AppConstants.apiVersion}/medicines/$medicineId/analogs';
+      final response = await _networkService.get(endpoint);
+
+      final analogsList = response['analogs'] as List? ?? [];
+      medicineAnalogs = analogsList
+          .whereType<Map<String, dynamic>>()
+          .map(MedicineUiModel.fromJson)
+          .toList();
+
+      notifyListeners();
+    } catch (e) {
+      // Не критичная ошибка, просто не показываем аналоги
+      medicineAnalogs = [];
+      notifyListeners();
+    }
+  }
+
+  /// Очистить результаты распознавания
+  void clearRecognition() {
+    recognizedMedicine = null;
+    recognitionConfidence = null;
+    notifyListeners();
+  }
+
+  /// Очистить выбранное лекарство
+  void clearSelectedMedicine() {
+    selectedMedicine = null;
+    medicineAnalogs = [];
+    notifyListeners();
   }
 }

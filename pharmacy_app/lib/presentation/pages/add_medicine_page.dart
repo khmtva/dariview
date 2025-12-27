@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../providers/medicine_provider.dart';
+import '../../core/theme/hims_theme.dart';
 
 class AddMedicinePage extends StatefulWidget {
   const AddMedicinePage({super.key});

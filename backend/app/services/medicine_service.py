@@ -69,7 +69,7 @@ class MedicineService:
         return None
     
     async def get_medicine_analogs(self, medicine_id: str) -> List[MedicineResponse]:
-        """Получить аналоги лекарства"""
+        """Получить аналоги лекарства (интеллектуальный подбор)"""
         # Сначала получаем лекарство
         medicine_doc = await self.db.medicines.find_one({"id": medicine_id})
         
@@ -77,19 +77,51 @@ class MedicineService:
             return []
         
         medicine = Medicine(**medicine_doc)
-        
-        # Получаем аналоги по ID
-        if not medicine.analogs:
-            return []
-        
-        cursor = self.db.medicines.find({"id": {"$in": medicine.analogs}})
         analogs = []
         
-        async for doc in cursor:
-            analog_medicine = Medicine(**doc)
-            analogs.append(MedicineResponse(**analog_medicine.dict()))
+        # 1. Получаем аналоги по явно указанным ID
+        if medicine.analogs:
+            cursor = self.db.medicines.find({"id": {"$in": medicine.analogs}})
+            async for doc in cursor:
+                analog_medicine = Medicine(**doc)
+                analogs.append(MedicineResponse(**analog_medicine.dict()))
         
-        return analogs
+        # 2. Если аналогов мало или их нет, ищем по активным веществам
+        if len(analogs) < 5 and medicine.active_substances:
+            # Ищем лекарства с теми же активными веществами, но исключаем текущее
+            active_substances_filter = {
+                "active_substances": {"$in": medicine.active_substances},
+                "id": {"$ne": medicine_id}  # Исключаем само лекарство
+            }
+            
+            cursor = self.db.medicines.find(active_substances_filter).limit(10)
+            found_ids = {a.id for a in analogs}  # ID уже найденных аналогов
+            
+            async for doc in cursor:
+                analog_medicine = Medicine(**doc)
+                # Добавляем только если еще не добавлено
+                if analog_medicine.id not in found_ids:
+                    analogs.append(MedicineResponse(**analog_medicine.dict()))
+                    found_ids.add(analog_medicine.id)
+        
+        # 3. Если все еще мало результатов, ищем по первому активному веществу
+        if len(analogs) < 3 and medicine.active_substances:
+            first_substance = medicine.active_substances[0]
+            substance_filter = {
+                "active_substances": {"$regex": re.escape(first_substance), "$options": "i"},
+                "id": {"$ne": medicine_id}
+            }
+            
+            cursor = self.db.medicines.find(substance_filter).limit(5)
+            found_ids = {a.id for a in analogs}
+            
+            async for doc in cursor:
+                analog_medicine = Medicine(**doc)
+                if analog_medicine.id not in found_ids:
+                    analogs.append(MedicineResponse(**analog_medicine.dict()))
+                    found_ids.add(analog_medicine.id)
+        
+        return analogs[:10]  # Ограничиваем максимум 10 аналогами
     
     async def get_medicines_by_manufacturer(
         self, 

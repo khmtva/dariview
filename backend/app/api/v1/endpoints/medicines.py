@@ -129,8 +129,8 @@ async def recognize_medicine(
             buffer.write(content)
         
         try:
-            # Распознавание изображения
-            result = await recognition_service.recognize_medicine(temp_path)
+            # Распознавание изображения (передаем db для поиска)
+            result = await recognition_service.recognize_medicine(temp_path, db=db)
             
             if not result or result['confidence'] < settings.confidence_threshold:
                 raise HTTPException(
@@ -169,13 +169,13 @@ async def get_medicine(
 ):
     """Получить информацию о лекарстве по ID"""
     try:
-        # Проверяем кэш
+        # Проверяем кэш (если Redis доступен)
         cache_key = f"medicine:{medicine_id}"
-        cached_data = redis_client.get(cache_key)
-        
-        if cached_data:
-            import json
-            return MedicineResponse(**json.loads(cached_data))
+        if redis_client:
+            cached_data = redis_client.get(cache_key)
+            if cached_data:
+                import json
+                return MedicineResponse(**json.loads(cached_data))
         
         # Получаем из БД
         service = MedicineService(db)
@@ -184,12 +184,13 @@ async def get_medicine(
         if not medicine:
             raise HTTPException(status_code=404, detail="Medicine not found")
         
-        # Сохраняем в кэш
-        redis_client.setex(
-            cache_key,
-            settings.redis_cache_ttl,
-            medicine.json()
-        )
+        # Сохраняем в кэш (если Redis доступен)
+        if redis_client:
+            redis_client.setex(
+                cache_key,
+                settings.redis_cache_ttl,
+                medicine.json()
+            )
         
         return medicine
     except HTTPException:
@@ -206,13 +207,13 @@ async def get_medicine_analogs(
 ):
     """Получить аналоги лекарства"""
     try:
-        # Проверяем кэш
+        # Проверяем кэш (если Redis доступен)
         cache_key = f"analogs:{medicine_id}"
-        cached_data = redis_client.get(cache_key)
-        
-        if cached_data:
-            import json
-            return MedicineAnalogResponse(**json.loads(cached_data))
+        if redis_client:
+            cached_data = redis_client.get(cache_key)
+            if cached_data:
+                import json
+                return MedicineAnalogResponse(**json.loads(cached_data))
         
         # Получаем из БД
         service = MedicineService(db)
@@ -223,12 +224,13 @@ async def get_medicine_analogs(
             analogs=analogs
         )
         
-        # Сохраняем в кэш
-        redis_client.setex(
-            cache_key,
-            settings.redis_cache_ttl,
-            result.json()
-        )
+        # Сохраняем в кэш (если Redis доступен)
+        if redis_client:
+            redis_client.setex(
+                cache_key,
+                settings.redis_cache_ttl,
+                result.json()
+            )
         
         return result
     except Exception as e:

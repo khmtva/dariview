@@ -5,6 +5,7 @@ pymongo
 motor
 pydantic
 pydantic-settings
+pydantic[email]
 python-multipart
 pillow
 numpy
@@ -12,3 +13,7 @@ python-dotenv
 pytest
 pytest-asyncio
 httpx
+pytesseract
+python-jose[cryptography]
+passlib[bcrypt]
+email-validator

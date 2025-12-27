@@ -1,3 +1,4 @@
+from contextlib import asynccontextmanager
 from fastapi import FastAPI, HTTPException, UploadFile, File
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
@@ -8,9 +9,22 @@ from dotenv import load_dotenv
 from app.core.config import settings
 from app.api.v1.api import api_router
 from app.core.database import init_db
+from app.core.init_admin import ensure_admin_exists
 
 # Загрузка переменных окружения
 load_dotenv()
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    """Lifespan events для инициализации и очистки"""
+    # Startup
+    await init_db()
+    # Автоматическое создание администратора, если его нет
+    await ensure_admin_exists()
+    yield
+    # Shutdown (если нужно что-то очистить)
+
 
 # Создание FastAPI приложения
 app = FastAPI(
@@ -19,6 +33,7 @@ app = FastAPI(
     version="1.0.0",
     docs_url="/docs",
     redoc_url="/redoc",
+    lifespan=lifespan,
 )
 
 # Настройка CORS
@@ -32,12 +47,6 @@ app.add_middleware(
 
 # Подключение роутеров
 app.include_router(api_router, prefix="/api/v1")
-
-
-@app.on_event("startup")
-async def startup_event():
-    """Инициализация при запуске приложения"""
-    await init_db()
 
 
 @app.get("/")

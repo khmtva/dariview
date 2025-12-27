@@ -1,6 +1,7 @@
 from motor.motor_asyncio import AsyncIOMotorClient
 from pymongo import MongoClient
 import redis
+from typing import Optional
 from .config import settings
 
 # MongoDB соединения
@@ -11,8 +12,14 @@ sync_client = MongoClient(settings.mongodb_url)
 async_db = motor_client.pharmacy_db
 sync_db = sync_client.pharmacy_db
 
-# Redis соединение
-redis_client = redis.from_url(settings.redis_url, decode_responses=True)
+# Redis соединение (опционально)
+redis_client: Optional[redis.Redis] = None
+try:
+    redis_client = redis.from_url(settings.redis_url, decode_responses=True)
+    redis_client.ping()  # Проверка соединения
+except Exception:
+    redis_client = None
+    print("Redis not available, caching disabled")
 
 
 async def get_db():
@@ -33,9 +40,39 @@ async def init_db():
         print("MongoDB connection established")
         
         # Создание индексов для коллекции лекарств
-        await async_db.medicines.create_index("name", unique=True)
-        await async_db.medicines.create_index("manufacturer")
-        await async_db.medicines.create_index("active_substances")
+        # Убираем unique для name, так как могут быть лекарства с одинаковым названием
+        # от разных производителей
+        try:
+            await async_db.medicines.create_index("name")
+        except Exception:
+            pass  # Индекс уже существует
+        
+        try:
+            await async_db.medicines.create_index("manufacturer")
+        except Exception:
+            pass
+        
+        try:
+            await async_db.medicines.create_index("active_substances")
+        except Exception:
+            pass
+        
+        # Составной индекс для быстрого поиска
+        try:
+            await async_db.medicines.create_index([("name", 1), ("manufacturer", 1)])
+        except Exception:
+            pass
+        
+        # Создание индексов для коллекции пользователей
+        try:
+            await async_db.users.create_index("email", unique=True)
+        except Exception:
+            pass
+        
+        try:
+            await async_db.users.create_index("username", unique=True)
+        except Exception:
+            pass
         
         print("Database indexes created")
         
@@ -44,7 +81,7 @@ async def init_db():
 
 
 def get_redis():
-    """Получение Redis клиента"""
+    """Получение Redis клиента (может быть None)"""
     return redis_client
 
 
@@ -52,4 +89,5 @@ def close_db():
     """Закрытие соединений"""
     motor_client.close()
     sync_client.close()
-    redis_client.close()
+    if redis_client:
+        redis_client.close()

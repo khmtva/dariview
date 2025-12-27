@@ -13,6 +13,12 @@ class NetworkService {
   NetworkService._internal();
 
   final http.Client _client = http.Client();
+  String? _authToken;
+
+  /// Установить токен авторизации
+  void setAuthToken(String? token) {
+    _authToken = token;
+  }
 
   /// Выполняет GET запрос, ожидая JSON-объект
   /// [endpoint] - конечная точка API (без базового URL)
@@ -247,6 +253,7 @@ class NetworkService {
     final headers = <String, String>{
       'Accept': 'application/json',
       if (contentType != null) 'Content-Type': contentType,
+      if (_authToken != null) 'Authorization': 'Bearer $_authToken',
     };
 
     if (additionalHeaders != null) {
