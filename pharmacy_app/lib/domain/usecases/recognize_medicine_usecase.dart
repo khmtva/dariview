@@ -16,7 +16,7 @@ class RecognizeMedicineUseCase implements UseCase<Medicine, RecognizeParams> {
   Future<Either<Failure, Medicine>> call(RecognizeParams params) async {
     // Валидация файла изображения
     final file = File(params.imagePath);
-    
+
     if (!await file.exists()) {
       return const Left(
         ImageProcessingFailure(
@@ -39,8 +39,8 @@ class RecognizeMedicineUseCase implements UseCase<Medicine, RecognizeParams> {
 
     // Проверка формата файла
     final fileName = file.path.toLowerCase();
-    if (!fileName.endsWith('.jpg') && 
-        !fileName.endsWith('.jpeg') && 
+    if (!fileName.endsWith('.jpg') &&
+        !fileName.endsWith('.jpeg') &&
         !fileName.endsWith('.png')) {
       return const Left(
         ImageProcessingFailure(
@@ -63,8 +63,8 @@ class RecognizeParams {
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      other is RecognizeParams && 
-          runtimeType == other.runtimeType && 
+      other is RecognizeParams &&
+          runtimeType == other.runtimeType &&
           imagePath == other.imagePath;
 
   @override

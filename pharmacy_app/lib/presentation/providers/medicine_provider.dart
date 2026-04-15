@@ -1,93 +1,31 @@
+import 'dart:convert';
+import 'dart:typed_data';
 import 'package:flutter/foundation.dart';
-
+import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/constants/app_constants.dart';
 import '../../core/services/network_service.dart';
-
-/// UI-модель лекарства для отображения на экране
-class MedicineUiModel {
-  final String id;
-  final String name;
-  final String manufacturer;
-  final double? price;
-  final int stock;
-  final String? description;
-  final String? imageUrl;
-  final List<String> activeSubstances;
-  final bool prescriptionRequired;
-  final String? dosage;
-  final String? contraindications;
-
-  const MedicineUiModel({
-    required this.id,
-    required this.name,
-    required this.manufacturer,
-    this.price,
-    this.stock = 0,
-    this.description,
-    this.imageUrl,
-    this.activeSubstances = const [],
-    this.prescriptionRequired = false,
-    this.dosage,
-    this.contraindications,
-  });
-
-  factory MedicineUiModel.fromJson(Map<String, dynamic> json) {
-    final priceValue = json['price'];
-    double? price;
-
-    if (priceValue is num) {
-      price = priceValue.toDouble();
-    } else if (priceValue is String) {
-      price = double.tryParse(priceValue);
-    }
-
-    final stockValue = json['stock'];
-    int stock = 0;
-    if (stockValue is int) {
-      stock = stockValue;
-    } else if (stockValue is String) {
-      stock = int.tryParse(stockValue) ?? 0;
-    }
-
-    final activeSubstancesList = json['active_substances'];
-    List<String> activeSubstances = [];
-    if (activeSubstancesList is List) {
-      activeSubstances = activeSubstancesList
-          .whereType<String>()
-          .toList();
-    }
-
-    return MedicineUiModel(
-      id: (json['id'] ?? '').toString(),
-      name: (json['name'] ?? '') as String,
-      manufacturer: (json['manufacturer'] ?? '') as String,
-      price: price,
-      stock: stock,
-      description: json['description'] as String?,
-      imageUrl: json['image_url'] as String?,
-      activeSubstances: activeSubstances,
-      prescriptionRequired: json['prescription_required'] as bool? ?? false,
-      dosage: json['dosage'] as String?,
-      contraindications: json['contraindications'] as String?,
-    );
-  }
-}
+import '../../core/errors/exceptions.dart';
+import '../models/medicine_ui_model.dart';
 
 class MedicineProvider extends ChangeNotifier {
   final NetworkService _networkService = NetworkService();
+  static const String _recentScansKey = 'recent_scanned_medicines';
 
   bool isLoading = false;
   String? error;
 
-  final List<MedicineUiModel> popularMedicines = [];
-  final List<MedicineUiModel> searchResults = [];
+  List<MedicineUiModel> popularMedicines = [];
+  List<MedicineUiModel> searchResults = [];
   MedicineUiModel? recognizedMedicine;
   double? recognitionConfidence;
   List<MedicineUiModel> medicineAnalogs = [];
   MedicineUiModel? selectedMedicine;
+  List<MedicineUiModel> recentScannedMedicines = [];
 
   void initialize() {
     loadPopularMedicines();
+    _loadRecentScans();
   }
 
   Future<void> loadPopularMedicines() async {
@@ -96,28 +34,61 @@ class MedicineProvider extends ChangeNotifier {
       error = null;
       notifyListeners();
 
-      final endpoint = '${AppConstants.apiVersion}/medicines/popular';
-      final data = await _networkService.getList(endpoint);
+      final endpoint = 'medicines/popular';
+      
+      // ИСПРАВЛЕНИЕ: используем .get() вместо .getList(), 
+      // так как бэкенд возвращает объект {"medicines": [...]}
+      final response = await _networkService.get(endpoint);
 
-      popularMedicines
-        ..clear()
-        ..addAll(
-          data
-              .whereType<Map<String, dynamic>>()
-              .map(MedicineUiModel.fromJson),
-        );
+      // Извлекаем список из ключа 'medicines'
+      final List<dynamic> items = (response['medicines'] as List?) ?? [];
+      
+      popularMedicines = items
+          .whereType<Map<String, dynamic>>()
+          .map(MedicineUiModel.fromJson)
+          .toList();
+          
     } catch (e) {
-      error = 'Ошибка загрузки: $e';
+      debugPrint('ERROR loadPopularMedicines: $e');
+      error = 'Ошибка загрузки популярных: $e';
     } finally {
       isLoading = false;
       notifyListeners();
     }
   }
 
-  /// Удалить лекарство по ID через backend и обновить локальный список
+  Future<void> loadMedicinesByCategory(String category, {int page = 1, int perPage = 20}) async {
+    try {
+      isLoading = true;
+      error = null;
+      // Очищаем предыдущие результаты, чтобы пользователь видел процесс загрузки
+      searchResults = []; 
+      notifyListeners();
+
+      final endpoint = 'medicines/by-category/$category?page=$page&per_page=$perPage';
+      final response = await _networkService.get(endpoint);
+
+      // Извлекаем список из ключа 'medicines'
+      final List<dynamic> medicinesList = (response['medicines'] as List?) ?? [];
+      
+      searchResults = medicinesList
+          .whereType<Map<String, dynamic>>()
+          .map(MedicineUiModel.fromJson)
+          .toList();
+
+    } catch (e) {
+      debugPrint('ERROR loadMedicinesByCategory: $e');
+      error = 'Ошибка загрузки категории: $e';
+      searchResults = [];
+    } finally {
+      isLoading = false;
+      notifyListeners();
+    }
+  }
+
   Future<bool> deleteMedicine(String id) async {
     try {
-      final endpoint = '${AppConstants.apiVersion}/medicines/$id';
+      final endpoint = 'medicines/$id';
       await _networkService.delete(endpoint);
 
       popularMedicines.removeWhere((m) => m.id == id);
@@ -131,14 +102,13 @@ class MedicineProvider extends ChangeNotifier {
     }
   }
 
-  /// Создать новое лекарство через backend
-  /// Возвращает true при успехе
   Future<bool> createMedicine({
     required String name,
     required String manufacturer,
     required double price,
     String? description,
     String? imageUrl,
+    String imageFit = 'contain',
     List<String>? activeSubstances,
     bool prescriptionRequired = false,
     String? dosage,
@@ -149,13 +119,14 @@ class MedicineProvider extends ChangeNotifier {
       error = null;
       notifyListeners();
 
-      final endpoint = '${AppConstants.apiVersion}/medicines';
+      final endpoint = 'medicines';
       final body = <String, dynamic>{
         'name': name,
         'manufacturer': manufacturer,
         'price': price,
         if (description != null && description.isNotEmpty) 'description': description,
         if (imageUrl != null && imageUrl.isNotEmpty) 'image_url': imageUrl,
+        'image_fit': imageFit,
         if (activeSubstances != null && activeSubstances.isNotEmpty)
           'active_substances': activeSubstances,
         'prescription_required': prescriptionRequired,
@@ -166,7 +137,6 @@ class MedicineProvider extends ChangeNotifier {
 
       final response = await _networkService.post(endpoint, body: body);
 
-      // Обновляем список популярных лекарств, добавив новое в начало
       final created = MedicineUiModel.fromJson(response);
       popularMedicines.insert(0, created);
       notifyListeners();
@@ -174,6 +144,52 @@ class MedicineProvider extends ChangeNotifier {
       return true;
     } catch (e) {
       error = 'Ошибка создания: $e';
+      notifyListeners();
+      return false;
+    } finally {
+      isLoading = false;
+      notifyListeners();
+    }
+  }
+
+  Future<bool> updateMedicine(
+    String id, {
+    String? name,
+    String? manufacturer,
+    double? price,
+    String? description,
+    String? imageUrl,
+    String? imageFit,
+    List<String>? activeSubstances,
+    bool? prescriptionRequired,
+    String? dosage,
+    String? contraindications,
+  }) async {
+    try {
+      isLoading = true;
+      error = null;
+      notifyListeners();
+
+      final endpoint = 'medicines/$id';
+      final body = <String, dynamic>{
+        if (name != null) 'name': name,
+        if (manufacturer != null) 'manufacturer': manufacturer,
+        if (price != null) 'price': price,
+        if (description != null) 'description': description,
+        if (imageUrl != null) 'image_url': imageUrl,
+        if (imageFit != null) 'image_fit': imageFit,
+        if (activeSubstances != null) 'active_substances': activeSubstances,
+        if (prescriptionRequired != null) 'prescription_required': prescriptionRequired,
+        if (dosage != null) 'dosage': dosage,
+        if (contraindications != null) 'contraindications': contraindications,
+      };
+
+      await _networkService.put(endpoint, body: body);
+
+      await loadPopularMedicines();
+      return true;
+    } catch (e) {
+      error = 'Ошибка обновления: $e';
       notifyListeners();
       return false;
     } finally {
@@ -193,16 +209,16 @@ class MedicineProvider extends ChangeNotifier {
       searchResults.clear();
       notifyListeners();
 
-      final endpoint =
-          '${AppConstants.apiVersion}/medicines/search?q=${Uri.encodeQueryComponent(query)}';
-      final data = await _networkService.get(endpoint);
+      final endpoint = 'medicines/search-text';
+      final data = await _networkService.post(endpoint, body: {
+        'query': query,
+      });
 
       final items = (data['medicines'] as List?) ?? [];
-      searchResults.addAll(
-        items
-            .whereType<Map<String, dynamic>>()
-            .map(MedicineUiModel.fromJson),
-      );
+      searchResults = items
+          .whereType<Map<String, dynamic>>()
+          .map(MedicineUiModel.fromJson)
+          .toList();
     } catch (e) {
       error = 'Ошибка поиска: $e';
     } finally {
@@ -211,58 +227,30 @@ class MedicineProvider extends ChangeNotifier {
     }
   }
 
-  /// Распознать лекарство по изображению
-  /// [imagePath] - путь к файлу изображения
-  /// Возвращает true при успехе
-  Future<bool> recognizeMedicine(String imagePath) async {
-    try {
-      isLoading = true;
-      error = null;
-      recognizedMedicine = null;
-      recognitionConfidence = null;
-      notifyListeners();
-
-      final endpoint = '${AppConstants.apiVersion}/medicines/recognize';
-      final response = await _networkService.postMultipart(
-        endpoint,
-        imagePath,
-        fieldName: 'image',
-      );
-
-      final medicineData = response['medicine'] as Map<String, dynamic>?;
-      if (medicineData != null) {
-        recognizedMedicine = MedicineUiModel.fromJson(medicineData);
-        recognitionConfidence = (response['confidence'] as num?)?.toDouble();
-        return true;
-      }
-
-      error = 'Лекарство не распознано';
-      return false;
-    } catch (e) {
-      error = 'Ошибка распознавания: $e';
-      return false;
-    } finally {
-      isLoading = false;
-      notifyListeners();
-    }
-  }
-
-  /// Получить детальную информацию о лекарстве
   Future<bool> loadMedicineDetails(String medicineId) async {
     try {
       isLoading = true;
       error = null;
       notifyListeners();
 
-      final endpoint = '${AppConstants.apiVersion}/medicines/$medicineId';
-      final response = await _networkService.get(endpoint);
+      try {
+        final endpoint = 'medicines/$medicineId';
+        final response = await _networkService.get(endpoint);
+        selectedMedicine = MedicineUiModel.fromJson(response);
+        await loadMedicineAnalogs(medicineId);
+        return true;
+      } catch (idError) {
+        await searchMedicines(medicineId);
 
-      selectedMedicine = MedicineUiModel.fromJson(response);
-      
-      // Загружаем аналоги
-      await loadMedicineAnalogs(medicineId);
-
-      return true;
+        if (searchResults.isNotEmpty) {
+          selectedMedicine = searchResults.first;
+          await loadMedicineAnalogs(selectedMedicine!.id);
+          return true;
+        } else {
+          error = 'Лекарство не найдено в базе';
+          return false;
+        }
+      }
     } catch (e) {
       error = 'Ошибка загрузки: $e';
       return false;
@@ -272,10 +260,68 @@ class MedicineProvider extends ChangeNotifier {
     }
   }
 
-  /// Получить аналоги лекарства
+  Future<bool> recognizeMedicine(
+    String imagePath, {
+    List<int>? bytes,
+    String? fileName,
+  }) async {
+    try {
+      isLoading = true;
+      error = null;
+      recognizedMedicine = null;
+      recognitionConfidence = null;
+      notifyListeners();
+
+      if (bytes != null) {
+        final base64String = base64Encode(bytes);
+        final endpoint = 'medicines/recognize-base64';
+
+        try {
+          final response = await _networkService.post(endpoint, body: {
+            'image': 'data:image/jpeg;base64,$base64String'
+          });
+
+          final medicineData = response['medicine'] as Map<String, dynamic>?;
+          if (medicineData != null) {
+            recognizedMedicine = MedicineUiModel.fromJson(medicineData);
+            recognitionConfidence = (response['confidence'] as num?)?.toDouble();
+            await _addToRecentScans(recognizedMedicine!);
+            return true;
+          }
+
+          error = 'Лекарство не распознано';
+          return false;
+        } catch (e) {
+          if (e is ServerException) {
+            if (e.statusCode == 404) {
+              if (e.message.contains('Unable to extract text from image')) {
+                error = 'Не удалось прочитать текст с изображения. Попробуйте сделать более четкое фото.';
+              } else {
+                error = e.message;
+              }
+            } else if (e.statusCode == 400) {
+              error = e.message;
+            } else {
+              error = 'Ошибка сервера: ${e.message}';
+            }
+          } else {
+            error = 'Ошибка распознавания: $e';
+          }
+          return false;
+        }
+      }
+
+      error = 'Нет данных изображения';
+      return false;
+    } finally {
+      isLoading = false;
+      notifyListeners();
+    }
+  }
+
   Future<void> loadMedicineAnalogs(String medicineId) async {
     try {
-      final endpoint = '${AppConstants.apiVersion}/medicines/$medicineId/analogs';
+      final endpoint = 'medicines/$medicineId/analogs';
       final response = await _networkService.get(endpoint);
 
       final analogsList = response['analogs'] as List? ?? [];
@@ -286,23 +332,106 @@ class MedicineProvider extends ChangeNotifier {
 
       notifyListeners();
     } catch (e) {
-      // Не критичная ошибка, просто не показываем аналоги
       medicineAnalogs = [];
       notifyListeners();
     }
   }
 
-  /// Очистить результаты распознавания
   void clearRecognition() {
     recognizedMedicine = null;
     recognitionConfidence = null;
     notifyListeners();
   }
 
-  /// Очистить выбранное лекарство
   void clearSelectedMedicine() {
     selectedMedicine = null;
     medicineAnalogs = [];
     notifyListeners();
+  }
+
+  void clearSearchResults() {
+    searchResults = [];
+    notifyListeners();
+  }
+
+  Future<String?> findMedicineImage(String query) async {
+    try {
+      isLoading = true;
+      notifyListeners();
+
+      final endpoint = 'medicines/find-image';
+      final response = await _networkService.post(endpoint, body: {'query': query});
+
+      return response['image_url'] as String?;
+    } catch (e) {
+      return null;
+    } finally {
+      isLoading = false;
+      notifyListeners();
+    }
+  }
+
+  Future<String?> uploadMedicineImage(String imagePath, {List<int>? bytes, String? fileName}) async {
+    try {
+      isLoading = true;
+      notifyListeners();
+
+      final endpoint = 'medicines/upload';
+      final response = await _networkService.postMultipart(
+        endpoint,
+        imagePath,
+        bytes: bytes,
+        fileName: fileName
+      );
+
+      return response['url'] as String?;
+    } catch (e) {
+      error = 'Ошибка загрузки изображения';
+      return null;
+    } finally {
+      isLoading = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> _loadRecentScans() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final List<String> stored = prefs.getStringList(_recentScansKey) ?? [];
+
+      recentScannedMedicines = stored
+          .map((raw) {
+            try {
+              return MedicineUiModel.fromJson(
+                  Map<String, dynamic>.from(
+                      (const JsonDecoder()).convert(raw)));
+            } catch (_) {
+              return null;
+            }
+          })
+          .whereType<MedicineUiModel>()
+          .toList();
+      notifyListeners();
+    } catch (_) {}
+  }
+
+  Future<void> _addToRecentScans(MedicineUiModel medicine) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+
+      recentScannedMedicines.removeWhere((m) => m.id == medicine.id);
+      recentScannedMedicines.insert(0, medicine);
+
+      if (recentScannedMedicines.length > 10) {
+        recentScannedMedicines.removeRange(10, recentScannedMedicines.length);
+      }
+
+      final encoded = recentScannedMedicines
+          .map((m) => (const JsonEncoder()).convert(m.toJson()))
+          .toList();
+
+      await prefs.setStringList(_recentScansKey, encoded);
+      notifyListeners();
+    } catch (_) {}
   }
 }

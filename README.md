@@ -79,8 +79,8 @@ REDIS_URL=redis://localhost:6379/0
 python main.py
 ```
 
-API будет доступен по адресу: `http://localhost:8000`
-Документация API: `http://localhost:8000/docs`
+API будет доступен по адресу: `http://localhost:8008`
+Документация API: `http://localhost:8008/docs`
 
 ### Flutter App
 
@@ -96,7 +96,7 @@ flutter pub get
 
 3. Настройте базовый URL API в `lib/core/constants/app_constants.dart`:
 ```dart
-static const String apiBaseUrl = 'http://YOUR_IP:8000/api';
+static const String apiBaseUrl = 'http://YOUR_IP:8008/api';
 ```
 Для эмулятора Android используйте `10.0.2.2` вместо `localhost`.
 Для физического устройства используйте IP-адрес вашего компьютера.
@@ -179,4 +179,5 @@ pharmacymobapp/
 ## Автор
 
 Проект создан для демонстрации возможностей мобильной разработки и машинного обучения в фармацевтической области.
+
 

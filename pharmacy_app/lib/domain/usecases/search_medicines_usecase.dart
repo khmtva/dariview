@@ -31,7 +31,9 @@ class SearchParams {
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      other is SearchParams && runtimeType == other.runtimeType && query == other.query;
+      other is SearchParams &&
+          runtimeType == other.runtimeType &&
+          query == other.query;
 
   @override
   int get hashCode => query.hashCode;

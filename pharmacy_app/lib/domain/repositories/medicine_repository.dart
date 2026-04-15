@@ -32,12 +32,16 @@ abstract class MedicineRepository {
   /// Получить лекарства по производителю
   /// [manufacturer] - название производителя
   /// Возвращает [Right] со списком лекарств или [Left] с ошибкой
-  Future<Either<Failure, List<Medicine>>> getMedicinesByManufacturer(String manufacturer);
+  Future<Either<Failure, List<Medicine>>> getMedicinesByManufacturer(
+    String manufacturer,
+  );
 
   /// Получить лекарства по активному веществу
   /// [activeSubstance] - название активного вещества
   /// Возвращает [Right] со списком лекарств или [Left] с ошибкой
-  Future<Either<Failure, List<Medicine>>> getMedicinesByActiveSubstance(String activeSubstance);
+  Future<Either<Failure, List<Medicine>>> getMedicinesByActiveSubstance(
+    String activeSubstance,
+  );
 
   /// Сохранить лекарство в избранное (локально)
   /// [medicine] - лекарство для сохранения

@@ -7,11 +7,7 @@ abstract class AppException extends Equatable implements Exception {
   final String? code;
   final dynamic details;
 
-  const AppException({
-    required this.message,
-    this.code,
-    this.details,
-  });
+  const AppException({required this.message, this.code, this.details});
 
   @override
   List<Object?> get props => [message, code, details];
@@ -46,11 +42,8 @@ class ServerException extends AppException {
 
 /// Исключение для ошибок кэширования
 class CacheException extends AppException {
-  const CacheException({
-    required String message,
-    String? code,
-    dynamic details,
-  }) : super(message: message, code: code, details: details);
+  const CacheException({required String message, String? code, dynamic details})
+    : super(message: message, code: code, details: details);
 }
 
 /// Исключение для ошибок камеры

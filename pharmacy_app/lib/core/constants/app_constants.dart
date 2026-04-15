@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+
 /// Константы приложения
 /// Содержит все основные константы, используемые в приложении
 class AppConstants {
@@ -5,14 +7,16 @@ class AppConstants {
   AppConstants._();
 
   // API константы
-  static const String apiBaseUrl = 'http://localhost:8000/api';
+  static const String apiBaseUrl = "http://127.0.0.1:8008/api/v1";
+
   static const String apiVersion = 'v1';
   static const int connectTimeout = 30000; // 30 секунд
   static const int receiveTimeout = 30000; // 30 секунд
 
   // Константы для кэширования
   static const Duration cacheExpiration = Duration(hours: 1);
-  static const int maxCacheSize = 100; // Максимальное количество элементов в кэше
+  static const int maxCacheSize =
+      100; // Максимальное количество элементов в кэше
 
   // Константы UI
   static const double defaultPadding = 16.0;

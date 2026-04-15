@@ -6,6 +6,7 @@ import '../providers/favorites_provider.dart';
 import '../widgets/hims_medicine_card.dart';
 import '../../core/theme/hims_theme.dart';
 import 'medicine_detail_page.dart';
+import 'main_navigation_page.dart';
 
 /// Страница избранных лекарств
 class FavoritesPage extends StatelessWidget {
@@ -56,6 +57,24 @@ class FavoritesPage extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 14,
                       color: HimsTheme.grayMedium,
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+                  ElevatedButton.icon(
+                    onPressed: () {
+                      // Переключаемся на главную вкладку (индекс 0)
+                      final mainNav = context.findAncestorStateOfType<MainNavigationPageState>();
+                      mainNav?.switchToTab(0);
+                    },
+                    icon: const Icon(Icons.search),
+                    label: const Text('Искать лекарства'),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: HimsTheme.primaryBlue,
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
                     ),
                   ),
                 ],

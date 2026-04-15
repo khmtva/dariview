@@ -77,6 +77,7 @@ class _SearchDialogState extends State<SearchDialog> {
     if (query.length < 2) {
       return;
     }
+    print('!!! SEARCH_DIALOG: Searching for query: "$query"');
     provider.searchMedicines(query);
   }
 }

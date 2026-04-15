@@ -16,7 +16,7 @@ pip install -r requirements.txt
 python main.py
 ```
 
-Сервер запустится на `http://localhost:8000`
+Сервер запустится на `http://localhost:8008`
 
 ## Запуск Flutter приложения
 
@@ -27,9 +27,9 @@ flutter pub get
 ```
 
 2. **ВАЖНО**: Измените URL API в `lib/core/constants/app_constants.dart`:
-   - Для эмулятора Android: `http://10.0.2.2:8000/api`
-   - Для физического устройства: `http://YOUR_COMPUTER_IP:8000/api`
-   - Для iOS симулятора: `http://localhost:8000/api`
+   - Для эмулятора Android: `http://10.0.2.2:8008/api`
+   - Для физического устройства: `http://YOUR_COMPUTER_IP:8008/api`
+   - Для iOS симулятора: `http://localhost:8008/api`
 
 3. Запустите приложение:
 ```bash
@@ -52,7 +52,7 @@ flutter run
 
 Пример через API:
 ```bash
-curl -X POST "http://localhost:8000/api/v1/medicines" \
+curl -X POST "http://localhost:8008/api/v1/medicines" \
   -H "Content-Type: application/json" \
   -d '{
     "name": "Аспирин",
@@ -62,4 +62,5 @@ curl -X POST "http://localhost:8000/api/v1/medicines" \
     "stock": 10
   }'
 ```
+
 

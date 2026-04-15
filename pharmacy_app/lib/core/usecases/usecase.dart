@@ -12,10 +12,10 @@ abstract class UseCase<Type, Params> {
 /// Класс для use cases, которые не требуют параметров
 class NoParams {
   const NoParams();
-  
+
   @override
   bool operator ==(Object other) => other is NoParams;
-  
+
   @override
   int get hashCode => 0;
 }

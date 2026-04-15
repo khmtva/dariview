@@ -74,14 +74,8 @@ class _MedicineCardState extends State<MedicineCard>
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
                 colors: isDark
-                    ? [
-                        const Color(0xFF1E1E1E),
-                        const Color(0xFF2E2E2E),
-                      ]
-                    : [
-                        Colors.white,
-                        Colors.grey[50]!,
-                      ],
+                    ? [const Color(0xFF1E1E1E), const Color(0xFF2E2E2E)]
+                    : [Colors.white, Colors.grey[50]!],
               ),
             ),
             child: Padding(
@@ -122,9 +116,7 @@ class _MedicineCardState extends State<MedicineCard>
                             widget.isFavorite
                                 ? Icons.favorite
                                 : Icons.favorite_border,
-                            color: widget.isFavorite
-                                ? Colors.red
-                                : Colors.grey,
+                            color: widget.isFavorite ? Colors.red : Colors.grey,
                           ),
                           onPressed: widget.onFavoriteToggle,
                         ),
@@ -140,7 +132,9 @@ class _MedicineCardState extends State<MedicineCard>
                                   borderRadius: BorderRadius.circular(16),
                                 ),
                                 title: const Text('Удалить лекарство'),
-                                content: Text('Удалить "${widget.medicine.name}"?'),
+                                content: Text(
+                                  'Удалить "${widget.medicine.name}"?',
+                                ),
                                 actions: [
                                   TextButton(
                                     onPressed: () =>
@@ -166,7 +160,7 @@ class _MedicineCardState extends State<MedicineCard>
                     ],
                   ),
                   const SizedBox(height: 12),
-                  
+
                   // Информация о наличии и цене
                   Row(
                     children: [
@@ -211,7 +205,7 @@ class _MedicineCardState extends State<MedicineCard>
                         ),
                       ),
                       const Spacer(),
-                      
+
                       // Цена
                       if (widget.medicine.price != null)
                         Container(
@@ -224,7 +218,7 @@ class _MedicineCardState extends State<MedicineCard>
                             borderRadius: BorderRadius.circular(8),
                           ),
                           child: Text(
-                            '${widget.medicine.price!.toStringAsFixed(0)} ₽',
+                            '${widget.medicine.price!.toStringAsFixed(0)} ₸',
                             style: const TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.bold,
@@ -234,7 +228,7 @@ class _MedicineCardState extends State<MedicineCard>
                         ),
                     ],
                   ),
-                  
+
                   // Активные вещества (если есть)
                   if (widget.medicine.activeSubstances.isNotEmpty) ...[
                     const SizedBox(height: 12),

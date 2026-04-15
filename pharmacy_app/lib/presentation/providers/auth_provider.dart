@@ -80,20 +80,17 @@ class AuthProvider extends ChangeNotifier {
       _error = null;
       notifyListeners();
 
-      final endpoint = '${AppConstants.apiVersion}/auth/login-json';
+      final endpoint = 'auth/login-json';
       final response = await _networkService.post(
         endpoint,
-        body: {
-          'email': email,
-          'password': password,
-        },
+        body: {'email': email, 'password': password},
       );
 
       _token = response['access_token'] as String;
 
       // Получаем информацию о пользователе
       final userResponse = await _networkService.get(
-        '${AppConstants.apiVersion}/auth/me',
+        'auth/me',
         headers: {'Authorization': 'Bearer $_token'},
       );
 
@@ -128,7 +125,7 @@ class AuthProvider extends ChangeNotifier {
       _error = null;
       notifyListeners();
 
-      final endpoint = '${AppConstants.apiVersion}/auth/register';
+      final endpoint = 'auth/register';
       final response = await _networkService.post(
         endpoint,
         body: {
@@ -167,4 +164,3 @@ class AuthProvider extends ChangeNotifier {
     return {'Authorization': 'Bearer $_token'};
   }
 }
-

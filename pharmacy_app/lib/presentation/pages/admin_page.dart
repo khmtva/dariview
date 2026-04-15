@@ -16,9 +16,7 @@ class AdminPage extends StatelessWidget {
 
     if (!authProvider.isAdmin) {
       return Scaffold(
-        appBar: AppBar(
-          title: const Text('Доступ запрещен'),
-        ),
+        appBar: AppBar(title: const Text('Доступ запрещен')),
         body: const Center(
           child: Text('У вас нет прав доступа к этой странице'),
         ),
@@ -26,9 +24,7 @@ class AdminPage extends StatelessWidget {
     }
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Админ-панель'),
-      ),
+      appBar: AppBar(title: const Text('Админ-панель')),
       body: RefreshIndicator(
         onRefresh: () => medicineProvider.loadPopularMedicines(),
         child: ListView(
@@ -54,7 +50,8 @@ class AdminPage extends StatelessWidget {
                         Expanded(
                           child: _StatCard(
                             title: 'Всего лекарств',
-                            value: '${medicineProvider.popularMedicines.length}',
+                            value:
+                                '${medicineProvider.popularMedicines.length}',
                             icon: Icons.medication,
                           ),
                         ),
@@ -62,7 +59,8 @@ class AdminPage extends StatelessWidget {
                         Expanded(
                           child: _StatCard(
                             title: 'В наличии',
-                            value: '${medicineProvider.popularMedicines.where((m) => m.stock > 0).length}',
+                            value:
+                                '${medicineProvider.popularMedicines.where((m) => m.stock > 0).length}',
                             icon: Icons.check_circle,
                           ),
                         ),
@@ -124,10 +122,7 @@ class AdminPage extends StatelessWidget {
             // Список лекарств для управления
             const Text(
               'Управление лекарствами',
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-              ),
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 12),
             ...medicineProvider.popularMedicines.map(
@@ -135,17 +130,32 @@ class AdminPage extends StatelessWidget {
                 margin: const EdgeInsets.only(bottom: 8),
                 child: ListTile(
                   title: Text(medicine.name),
-                  subtitle: Text('${medicine.manufacturer} • ${medicine.stock} шт.'),
+                  subtitle: Text(
+                    '${medicine.manufacturer} • ${medicine.stock} шт.',
+                  ),
                   trailing: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       if (medicine.price != null)
                         Text(
-                          '\$${medicine.price!.toStringAsFixed(2)}',
-                          style: const TextStyle(
-                            fontWeight: FontWeight.bold,
-                          ),
+                          '${medicine.price!.toStringAsFixed(0)} ₸',
+                          style: const TextStyle(fontWeight: FontWeight.bold),
                         ),
+                      IconButton(
+                        icon: const Icon(Icons.edit),
+                        color: Colors.blue,
+                        onPressed: () async {
+                          final result = await Navigator.of(context).push<bool>(
+                            MaterialPageRoute(
+                              builder: (_) =>
+                                  AddMedicinePage(medicine: medicine),
+                            ),
+                          );
+                          if (result == true) {
+                            medicineProvider.loadPopularMedicines();
+                          }
+                        },
+                      ),
                       IconButton(
                         icon: const Icon(Icons.delete_outline),
                         color: HimsTheme.accentRed,
@@ -160,11 +170,13 @@ class AdminPage extends StatelessWidget {
                               content: Text('Удалить "${medicine.name}"?'),
                               actions: [
                                 TextButton(
-                                  onPressed: () => Navigator.of(context).pop(false),
+                                  onPressed: () =>
+                                      Navigator.of(context).pop(false),
                                   child: const Text('Отмена'),
                                 ),
                                 TextButton(
-                                  onPressed: () => Navigator.of(context).pop(true),
+                                  onPressed: () =>
+                                      Navigator.of(context).pop(true),
                                   style: TextButton.styleFrom(
                                     foregroundColor: HimsTheme.accentRed,
                                   ),
@@ -216,21 +228,14 @@ class _StatCard extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
             value,
-            style: const TextStyle(
-              fontSize: 24,
-              fontWeight: FontWeight.bold,
-            ),
+            style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
           ),
           Text(
             title,
-            style: const TextStyle(
-              fontSize: 12,
-              color: HimsTheme.grayDark,
-            ),
+            style: const TextStyle(fontSize: 12, color: HimsTheme.grayDark),
           ),
         ],
       ),
     );
   }
 }
-

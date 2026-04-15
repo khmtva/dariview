@@ -89,6 +89,31 @@ async def get_current_user_info(
     )
 
 
+@router.post("/reset-password")
+async def reset_password(
+    email: str,
+    new_password: str,
+    current_admin: User = Depends(get_current_admin_user),
+    db = Depends(get_db),
+):
+    """Сброс пароля пользователя (только для админов)"""
+    try:
+        service = AuthService(db)
+        success = await service.reset_password(email, new_password)
+        if success:
+            return {"message": "Password reset successfully"}
+        else:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="User not found"
+            )
+    except Exception as e:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Error resetting password: {str(e)}"
+        )
+
+
 @router.post("/create-admin", response_model=UserResponse, status_code=status.HTTP_201_CREATED)
 async def create_admin(
     user_data: UserCreate,

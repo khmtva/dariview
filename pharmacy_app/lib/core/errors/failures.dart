@@ -6,10 +6,7 @@ abstract class Failure extends Equatable {
   final String message;
   final String? code;
 
-  const Failure({
-    required this.message,
-    this.code,
-  });
+  const Failure({required this.message, this.code});
 
   @override
   List<Object?> get props => [message, code];
@@ -17,21 +14,16 @@ abstract class Failure extends Equatable {
 
 /// Failure для сетевых ошибок
 class NetworkFailure extends Failure {
-  const NetworkFailure({
-    required String message,
-    String? code,
-  }) : super(message: message, code: code);
+  const NetworkFailure({required String message, String? code})
+    : super(message: message, code: code);
 }
 
 /// Failure для ошибок сервера
 class ServerFailure extends Failure {
   final int? statusCode;
 
-  const ServerFailure({
-    required String message,
-    this.statusCode,
-    String? code,
-  }) : super(message: message, code: code);
+  const ServerFailure({required String message, this.statusCode, String? code})
+    : super(message: message, code: code);
 
   @override
   List<Object?> get props => [message, code, statusCode];
@@ -39,26 +31,20 @@ class ServerFailure extends Failure {
 
 /// Failure для ошибок кэширования
 class CacheFailure extends Failure {
-  const CacheFailure({
-    required String message,
-    String? code,
-  }) : super(message: message, code: code);
+  const CacheFailure({required String message, String? code})
+    : super(message: message, code: code);
 }
 
 /// Failure для ошибок камеры
 class CameraFailure extends Failure {
-  const CameraFailure({
-    required String message,
-    String? code,
-  }) : super(message: message, code: code);
+  const CameraFailure({required String message, String? code})
+    : super(message: message, code: code);
 }
 
 /// Failure для ошибок обработки изображений
 class ImageProcessingFailure extends Failure {
-  const ImageProcessingFailure({
-    required String message,
-    String? code,
-  }) : super(message: message, code: code);
+  const ImageProcessingFailure({required String message, String? code})
+    : super(message: message, code: code);
 }
 
 /// Failure для ошибок валидации
@@ -77,16 +63,12 @@ class ValidationFailure extends Failure {
 
 /// Failure для ошибок разрешений
 class PermissionFailure extends Failure {
-  const PermissionFailure({
-    required String message,
-    String? code,
-  }) : super(message: message, code: code);
+  const PermissionFailure({required String message, String? code})
+    : super(message: message, code: code);
 }
 
 /// Failure для неизвестных ошибок
 class UnknownFailure extends Failure {
-  const UnknownFailure({
-    required String message,
-    String? code,
-  }) : super(message: message, code: code);
+  const UnknownFailure({required String message, String? code})
+    : super(message: message, code: code);
 }

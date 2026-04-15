@@ -1,153 +1,162 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/medicine_provider.dart';
-import '../providers/cart_provider.dart';
+import '../models/medicine_ui_model.dart';
 import '../providers/favorites_provider.dart';
 import '../../core/theme/hims_theme.dart';
 
-/// Карточка лекарства в стиле hims
 class HimsMedicineCard extends StatelessWidget {
   final MedicineUiModel medicine;
   final VoidCallback? onTap;
 
-  const HimsMedicineCard({
-    super.key,
-    required this.medicine,
-    this.onTap,
-  });
+  const HimsMedicineCard({super.key, required this.medicine, this.onTap});
 
   @override
   Widget build(BuildContext context) {
-    return Consumer2<FavoritesProvider, CartProvider>(
-      builder: (context, favoritesProvider, cartProvider, child) {
+    return Consumer<FavoritesProvider>(
+      builder: (context, favoritesProvider, child) {
         final isFavorite = favoritesProvider.isFavorite(medicine.id);
-        final isInCart = cartProvider.isInCart(medicine.id);
-        final cartQuantity = cartProvider.getQuantity(medicine.id);
+        final isInStock = medicine.stock > 0;
 
         return GestureDetector(
           onTap: onTap,
           child: Container(
+            margin: const EdgeInsets.symmetric(vertical: 6, horizontal: 12),
+            height: 100, // Фиксированная высота всей карточки
             decoration: BoxDecoration(
               color: HimsTheme.white,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(
-                color: HimsTheme.grayLight,
-                width: 1,
-              ),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: HimsTheme.grayLight.withOpacity(0.5), width: 1),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.03),
+                  blurRadius: 10,
+                  offset: const Offset(0, 4),
+                ),
+              ],
             ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            child: Row(
               children: [
-                // Изображение (placeholder)
+                // 1. БЛОК С ФОТО (Слева, квадратный)
                 Container(
-                  height: 150,
-                  width: double.infinity,
+                  width: 100, // Ширина совпадает с высотой карточки
+                  height: 100,
                   decoration: BoxDecoration(
-                    color: HimsTheme.primaryBeige,
-                    borderRadius: const BorderRadius.vertical(
-                      top: Radius.circular(12),
+                    color: HimsTheme.primaryBeige.withOpacity(0.4),
+                    borderRadius: const BorderRadius.horizontal(
+                      left: Radius.circular(16),
                     ),
                   ),
-                  child: const Icon(
-                    Icons.medication,
-                    size: 60,
-                    color: HimsTheme.black,
+                  child: Stack(
+                    children: [
+                      Center(
+                        child: Padding(
+                          padding: const EdgeInsets.all(10.0), // Отступы чтобы фото не липло к краям
+                          child: (medicine.imageUrl != null && medicine.imageUrl!.isNotEmpty)
+                              ? Image.network(
+                                  medicine.imageUrl!,
+                                  fit: BoxFit.contain, // ФОТО БУДЕТ ВИДНО ПОЛНОСТЬЮ
+                                  errorBuilder: (_, __, ___) => const Icon(
+                                    Icons.medication,
+                                    size: 30,
+                                    color: HimsTheme.grayMedium,
+                                  ),
+                                )
+                              : const Icon(
+                                  Icons.medication,
+                                  size: 30,
+                                  color: HimsTheme.grayMedium,
+                                ),
+                        ),
+                      ),
+                      // Кнопка избранного поверх фото
+                      Positioned(
+                        top: 6,
+                        left: 6,
+                        child: GestureDetector(
+                          onTap: () => favoritesProvider.toggleFavorite(medicine.id),
+                          child: Container(
+                            padding: const EdgeInsets.all(4),
+                            decoration: BoxDecoration(
+                              color: Colors.white.withOpacity(0.8),
+                              shape: BoxShape.circle,
+                            ),
+                            child: Icon(
+                              isFavorite ? Icons.favorite : Icons.favorite_border,
+                              size: 14,
+                              color: isFavorite ? HimsTheme.accentRed : HimsTheme.grayMedium,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
 
-                // Информация
-                Padding(
-                  padding: const EdgeInsets.all(12),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        medicine.name,
-                        style: const TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                          color: HimsTheme.black,
-                        ),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      const SizedBox(height: 4),
-                      if (medicine.price != null)
+                // 2. БЛОК С ИНФОРМАЦИЕЙ (Справа, занимает остальное место)
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        // Название лекарства
                         Text(
-                          '\$${medicine.price!.toStringAsFixed(2)}',
+                          medicine.name,
                           style: const TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
                             color: HimsTheme.black,
+                            height: 1.2,
                           ),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
                         ),
-                      const SizedBox(height: 8),
-
-                      // Кнопки действий
-                      Row(
-                        children: [
-                          // Избранное
-                          IconButton(
-                            icon: Icon(
-                              isFavorite ? Icons.favorite : Icons.favorite_border,
-                              size: 20,
-                              color: isFavorite ? HimsTheme.accentRed : HimsTheme.grayMedium,
-                            ),
-                            onPressed: () {
-                              favoritesProvider.toggleFavorite(medicine.id);
-                            },
-                            padding: EdgeInsets.zero,
-                            constraints: const BoxConstraints(),
+                        const SizedBox(height: 2),
+                        // Производитель
+                        Text(
+                          medicine.manufacturer,
+                          style: TextStyle(
+                            fontSize: 11,
+                            color: HimsTheme.grayMedium,
                           ),
-                          const Spacer(),
-
-                          // Корзина
-                          if (isInCart && cartQuantity > 0)
-                            Row(
-                              children: [
-                                IconButton(
-                                  icon: const Icon(Icons.remove, size: 18),
-                                  onPressed: () {
-                                    cartProvider.updateQuantity(
-                                      medicine.id,
-                                      cartQuantity - 1,
-                                    );
-                                  },
-                                  padding: EdgeInsets.zero,
-                                  constraints: const BoxConstraints(),
+                          maxLines: 1,
+                        ),
+                        const Spacer(),
+                        // Нижний ряд: Цена и Статус
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            if (medicine.price != null)
+                              Text(
+                                '${medicine.price!.toStringAsFixed(0)} ₸',
+                                style: const TextStyle(
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.bold,
+                                  color: HimsTheme.primaryBlue,
                                 ),
-                                Text(
-                                  '$cartQuantity',
-                                  style: const TextStyle(
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w600,
-                                  ),
+                              ),
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                              decoration: BoxDecoration(
+                                color: isInStock
+                                    ? Colors.green.withOpacity(0.1)
+                                    : Colors.red.withOpacity(0.1),
+                                borderRadius: BorderRadius.circular(6),
+                              ),
+                              child: Text(
+                                isInStock ? 'Есть' : 'Нет',
+                                style: TextStyle(
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.bold,
+                                  color: isInStock ? Colors.green[700] : Colors.red[700],
                                 ),
-                                IconButton(
-                                  icon: const Icon(Icons.add, size: 18),
-                                  onPressed: () {
-                                    cartProvider.updateQuantity(
-                                      medicine.id,
-                                      cartQuantity + 1,
-                                    );
-                                  },
-                                  padding: EdgeInsets.zero,
-                                  constraints: const BoxConstraints(),
-                                ),
-                              ],
-                            )
-                          else
-                            IconButton(
-                              icon: const Icon(Icons.shopping_cart_outlined, size: 20),
-                              onPressed: () {
-                                cartProvider.addToCart(medicine);
-                              },
-                              padding: EdgeInsets.zero,
-                              constraints: const BoxConstraints(),
+                              ),
                             ),
-                        ],
-                      ),
-                    ],
+                          ],
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ],
@@ -158,4 +167,3 @@ class HimsMedicineCard extends StatelessWidget {
     );
   }
 }
-

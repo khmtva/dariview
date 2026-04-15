@@ -2,6 +2,7 @@ from motor.motor_asyncio import AsyncIOMotorClient
 from pymongo import MongoClient
 import redis
 from typing import Optional
+from loguru import logger
 from .config import settings
 
 # MongoDB соединения
@@ -17,9 +18,10 @@ redis_client: Optional[redis.Redis] = None
 try:
     redis_client = redis.from_url(settings.redis_url, decode_responses=True)
     redis_client.ping()  # Проверка соединения
+    logger.info("Redis connection established")
 except Exception:
     redis_client = None
-    print("Redis not available, caching disabled")
+    logger.warning("Redis not available, caching disabled")
 
 
 async def get_db():
@@ -37,7 +39,7 @@ async def init_db():
     try:
         # Проверка соединения с MongoDB
         await motor_client.admin.command('ping')
-        print("MongoDB connection established")
+        logger.info("MongoDB connection established")
         
         # Создание индексов для коллекции лекарств
         # Убираем unique для name, так как могут быть лекарства с одинаковым названием
@@ -74,10 +76,10 @@ async def init_db():
         except Exception:
             pass
         
-        print("Database indexes created")
+        logger.info("Database indexes created")
         
     except Exception as e:
-        print(f"MongoDB connection failed: {e}")
+        logger.error(f"MongoDB connection failed: {e}")
 
 
 def get_redis():

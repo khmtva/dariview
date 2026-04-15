@@ -87,4 +87,16 @@ class AuthService:
             "role": user.role.value,
         }
         return create_access_token(data=token_data)
+    
+    async def reset_password(self, email: str, new_password: str) -> bool:
+        """Сброс пароля пользователя"""
+        hashed_password = get_password_hash(new_password)
+        
+        result = await self.db.users.update_one(
+            {"email": email},
+            {"$set": {"hashed_password": hashed_password, "updated_at": datetime.utcnow()}}
+        )
+        
+        return result.modified_count > 0
+
 

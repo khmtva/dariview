@@ -2,30 +2,39 @@ import 'package:flutter/material.dart';
 
 /// Тема в стиле hims - чистый, современный дизайн
 class HimsTheme {
-  // Цвета в стиле hims
-  static const Color primaryBeige = Color(0xFFF5E6D3); // Персиковый/бежевый
-  static const Color primaryBeigeDark = Color(0xFFE8D4B8);
-  static const Color black = Color(0xFF000000);
+  // Нейтральная цветовая схема
+  static const Color success = Color(0xFF28A745); // Используем существующий accentGreen
+  static const Color background = Color(0xFFFFFFFF); // Используем существующий white
+  static const Color primaryBeige = Color(0xFFF5F5F5); // Светло-серый
+  static const Color primaryBeigeDark = Color(0xFFE0E0E0); // Темно-серый
+  static const Color black = Color(0xFF1A1A1A); // Темный черный
   static const Color white = Color(0xFFFFFFFF);
-  static const Color grayLight = Color(0xFFF5F5F5);
-  static const Color grayMedium = Color(0xFF9E9E9E);
-  static const Color grayDark = Color(0xFF424242);
-  static const Color accentRed = Color(0xFFE53935);
+  static const Color grayLight = Color(0xFFF8F9FA);
+  static const Color grayMedium = Color(0xFF6C757D);
+  static const Color grayDark = Color(0xFF495057);
+  static const Color accentRed = Color(0xFFDC3545);
+  static const Color accentGreen = Color(0xFF28A745);
+
+
+  // Основные акцентные цвета
+  static const Color primaryBlue = Color(0xFF00897B); // Бирюзовый
+  static const Color secondaryBlue = Color(0xFF26A69A); // Светлее бирюзовый
+  static const Color lightBlue = Color(0xFFE0F2F1); // Очень светлый бирюзовый
 
   // Светлая тема
   static ThemeData get lightTheme {
     return ThemeData(
       useMaterial3: true,
       colorScheme: ColorScheme.light(
-        primary: black,
-        secondary: primaryBeige,
+        primary: primaryBlue,
+        secondary: secondaryBlue,
         surface: white,
         background: white,
         error: accentRed,
       ),
       brightness: Brightness.light,
       scaffoldBackgroundColor: white,
-      
+
       // AppBar
       appBarTheme: const AppBarTheme(
         elevation: 0,
@@ -39,9 +48,7 @@ class HimsTheme {
       // Карточки
       cardTheme: CardThemeData(
         elevation: 0,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         color: white,
         margin: EdgeInsets.zero,
       ),
@@ -53,9 +60,7 @@ class HimsTheme {
           backgroundColor: black,
           foregroundColor: white,
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(8),
-          ),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
         ),
       ),
 
@@ -83,7 +88,10 @@ class HimsTheme {
           borderRadius: BorderRadius.circular(8),
           borderSide: const BorderSide(color: black, width: 2),
         ),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 16,
+        ),
       ),
 
       // Chip
@@ -91,9 +99,7 @@ class HimsTheme {
         backgroundColor: grayLight,
         selectedColor: primaryBeige,
         labelStyle: const TextStyle(color: black),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       ),
 
@@ -135,14 +141,8 @@ class HimsTheme {
           fontWeight: FontWeight.w600,
           color: black,
         ),
-        bodyLarge: TextStyle(
-          fontSize: 16,
-          color: black,
-        ),
-        bodyMedium: TextStyle(
-          fontSize: 14,
-          color: grayDark,
-        ),
+        bodyLarge: TextStyle(fontSize: 16, color: black),
+        bodyMedium: TextStyle(fontSize: 14, color: grayDark),
       ),
     );
   }
@@ -160,7 +160,7 @@ class HimsTheme {
       ),
       brightness: Brightness.dark,
       scaffoldBackgroundColor: const Color(0xFF121212),
-      
+
       // AppBar
       appBarTheme: const AppBarTheme(
         elevation: 0,
@@ -173,9 +173,7 @@ class HimsTheme {
       // Карточки
       cardTheme: CardThemeData(
         elevation: 0,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         color: const Color(0xFF1E1E1E),
         margin: EdgeInsets.zero,
       ),
@@ -187,9 +185,7 @@ class HimsTheme {
           backgroundColor: white,
           foregroundColor: black,
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(8),
-          ),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
         ),
       ),
 
@@ -209,7 +205,10 @@ class HimsTheme {
           borderRadius: BorderRadius.circular(8),
           borderSide: const BorderSide(color: white, width: 2),
         ),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 16,
+        ),
       ),
 
       // Bottom Navigation Bar
@@ -223,4 +222,3 @@ class HimsTheme {
     );
   }
 }
-

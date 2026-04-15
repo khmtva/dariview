@@ -6,7 +6,8 @@ import '../../core/usecases/usecase.dart';
 
 /// Use case для получения аналогов лекарства
 /// Инкапсулирует бизнес-логику поиска аналогичных лекарств
-class GetMedicineAnalogsUseCase implements UseCase<List<Medicine>, MedicineIdParams> {
+class GetMedicineAnalogsUseCase
+    implements UseCase<List<Medicine>, MedicineIdParams> {
   final MedicineRepository _repository;
 
   GetMedicineAnalogsUseCase(this._repository);
@@ -36,8 +37,8 @@ class MedicineIdParams {
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      other is MedicineIdParams && 
-          runtimeType == other.runtimeType && 
+      other is MedicineIdParams &&
+          runtimeType == other.runtimeType &&
           medicineId == other.medicineId;
 
   @override

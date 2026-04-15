@@ -106,3 +106,4 @@ db.users.updateOne(
 - Защита от SQL-инъекций (MongoDB)
 - Валидация входных данных через Pydantic
 
+

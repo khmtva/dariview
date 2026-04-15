@@ -10,6 +10,7 @@ class Settings(BaseSettings):
     app_name: str = "Pharmacy API"
     app_version: str = "1.0.0"
     debug: bool = False
+    api_base_url: str = "http://localhost:8008/api/v1"
     
     # Настройки базы данных
     mongodb_url: str = "mongodb://localhost:27017/pharmacy_db"
@@ -32,7 +33,14 @@ class Settings(BaseSettings):
     # Настройки ML модели
     model_path: str = "models/medicine_classifier.h5"
     confidence_threshold: float = 0.7
-    
+
+    # Настройки распознавания
+    recognition_search_mode: str = "strict"  # strict или extended
+    recognition_search_strict_threshold: float = 0.85
+    recognition_search_extended_threshold: float = 0.65
+    recognition_search_candidate_limit: int = 5
+    recognition_search_candidate_threshold: float = 0.45
+
     # Настройки логирования
     log_level: str = "INFO"
     log_file: str = "logs/app.log"

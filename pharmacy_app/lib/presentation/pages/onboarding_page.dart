@@ -42,11 +42,11 @@ class _OnboardingPageState extends State<OnboardingPage> {
   Future<void> _completeOnboarding() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool('onboarding_completed', true);
-    
+
     if (mounted) {
-      Navigator.of(context).pushReplacement(
-        MaterialPageRoute(builder: (_) => const LoginPage()),
-      );
+      Navigator.of(
+        context,
+      ).pushReplacement(MaterialPageRoute(builder: (_) => const LoginPage()));
     }
   }
 
@@ -64,10 +64,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
                 onPressed: _completeOnboarding,
                 child: const Text(
                   'Skip',
-                  style: TextStyle(
-                    color: HimsTheme.black,
-                    fontSize: 16,
-                  ),
+                  style: TextStyle(color: HimsTheme.black, fontSize: 16),
                 ),
               ),
             ),
@@ -184,11 +181,7 @@ class _OnboardingContent extends StatelessWidget {
               color: HimsTheme.white,
               borderRadius: BorderRadius.circular(16),
             ),
-            child: Icon(
-              item.image,
-              size: 100,
-              color: HimsTheme.black,
-            ),
+            child: Icon(item.image, size: 100, color: HimsTheme.black),
           ),
           const SizedBox(height: 48),
           Text(
@@ -203,10 +196,7 @@ class _OnboardingContent extends StatelessWidget {
           const SizedBox(height: 16),
           Text(
             item.description,
-            style: const TextStyle(
-              fontSize: 16,
-              color: HimsTheme.grayDark,
-            ),
+            style: const TextStyle(fontSize: 16, color: HimsTheme.grayDark),
             textAlign: TextAlign.center,
           ),
         ],
@@ -214,4 +204,3 @@ class _OnboardingContent extends StatelessWidget {
     );
   }
 }
-

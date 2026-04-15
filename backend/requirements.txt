@@ -14,6 +14,11 @@ pytest
 pytest-asyncio
 httpx
 pytesseract
+easyocr
+opencv-python
 python-jose[cryptography]
 passlib[bcrypt]
 email-validator
+rapidfuzz
+loguru
+jinja2
