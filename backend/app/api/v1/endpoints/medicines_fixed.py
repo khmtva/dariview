@@ -21,7 +21,7 @@ from ....core.database import get_db, get_redis
 from ....core.config import settings
 from ....models.medicine import Medicine
 from ....models.user import User
-from ....api.v1.dependencies import get_current_user
+from ....api.v1.dependencies import get_current_user, get_current_admin_user
 from ....schemas.medicine import (
     MedicineCreate,
     MedicineUpdate,
@@ -113,7 +113,7 @@ async def recognize_medicine(
         raise
     except Exception as e:
         logger.error(f"Recognition error: {str(e)}")
-        raise HTTPException(status_code=500, detail=f"Internal error: {str(e)}")
+        raise HTTPException(status_code=500, detail="Internal server error")
 
 
 @router.options("/recognize-base64")
@@ -216,7 +216,7 @@ async def recognize_medicine_base64(
     except Exception as e:
         logger.error(f"Base64 recognition error: {str(e)}")
         logger.error(f"Traceback: {traceback.format_exc()}")
-        raise HTTPException(status_code=500, detail=f"Internal error: {str(e)}")
+        raise HTTPException(status_code=500, detail="Internal server error")
 
 
 @router.get("/popular")
@@ -231,13 +231,18 @@ async def get_popular_medicines(db = Depends(get_db)):
 
 
 @router.post("/", response_model=MedicineResponse, status_code=201)
-async def create_medicine(medicine: MedicineCreate, db = Depends(get_db)):
+async def create_medicine(
+    medicine: MedicineCreate,
+    db = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
     """Создать новое лекарство"""
     try:
         service = MedicineService(db)
         return await service.create_medicine(medicine.dict())
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        logger.error(f"Error creating medicine: {e}")
+        raise HTTPException(status_code=500, detail="Internal server error")
 
 
 @router.get("/by-category/{category}", response_model=MedicineSearchResponse)
@@ -303,12 +308,6 @@ async def search_medicines(
         raise HTTPException(status_code=500, detail=str(e))
 
 
-@router.post("/test")
-async def test_endpoint():
-    """Тестовый эндпоинт"""
-    return {"message": "Test endpoint works", "status": "ok"}
-
-
 @router.post("/search-text", response_model=MedicineSearchResponse)
 async def search_medicine_by_text(
     request: MedicineTextSearchRequest,
@@ -326,16 +325,25 @@ async def search_medicine_by_text(
         )
     except Exception as e:
         logger.error(f"Search error: {e}")
-        raise HTTPException(status_code=500, detail=f"Internal error: {str(e)}")
+        raise HTTPException(status_code=500, detail="Internal server error")
 
 
 @router.post("/upload")
-async def upload_image(file: UploadFile = File(...), request: Request = None):
+async def upload_image(
+    file: UploadFile = File(...),
+    request: Request = None,
+    current_user: User = Depends(get_current_user),
+):
     """Загрузка изображения"""
     try:
+        file_ext = os.path.splitext(file.filename)[1].lower() if file.filename else ""
+        if file_ext not in settings.allowed_extensions:
+            raise HTTPException(
+                status_code=400,
+                detail=f"Unsupported file type. Allowed: {', '.join(settings.allowed_extensions)}",
+            )
+
         os.makedirs("app/static/images", exist_ok=True)
-        
-        file_ext = os.path.splitext(file.filename)[1] or ".jpg"
         filename = f"{uuid.uuid4()}{file_ext}"
         file_path = f"app/static/images/{filename}"
         
@@ -344,8 +352,11 @@ async def upload_image(file: UploadFile = File(...), request: Request = None):
         
         base_url = str(request.base_url) if request else "/"
         return {"url": f"{base_url}static/images/{filename}"}
+    except HTTPException:
+        raise
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Failed to upload: {str(e)}")
+        logger.error(f"Failed to upload: {e}")
+        raise HTTPException(status_code=500, detail="Failed to upload file")
 
 
 @router.post("/find-image")
@@ -373,7 +384,8 @@ async def find_medicine_image(query: dict = Body(...)):
 @router.post("/sync-ndda")
 async def sync_ndda_medicines(
     limit: int = Query(100, ge=1, le=1000),
-    db = Depends(get_db)
+    db = Depends(get_db),
+    current_user: User = Depends(get_current_admin_user),
 ):
     """Синхронизация лекарств из NDDA"""
     try:
@@ -381,7 +393,8 @@ async def sync_ndda_medicines(
         added_count = await ndda_service.sync_medicines_from_ndda(limit)
         return {"message": "Sync completed", "added_count": added_count, "status": "success"}
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Sync error: {str(e)}")
+        logger.error(f"Sync error: {e}")
+        raise HTTPException(status_code=500, detail="Sync error")
 
 
 @router.get("/reference-data")
@@ -392,7 +405,8 @@ async def get_reference_data(db = Depends(get_db)):
         reference_data = await ndda_service.get_reference_data()
         return {"reference_data": reference_data, "status": "success"}
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Error: {str(e)}")
+        logger.error(f"Reference data error: {e}")
+        raise HTTPException(status_code=500, detail="Internal server error")
 
 
 @router.post("/find-analogs", response_model=MedicineAnalogResponse)
@@ -622,6 +636,7 @@ async def update_medicine(
     medicine_id: str,
     medicine_update: MedicineUpdate,
     db = Depends(get_db),
+    current_user: User = Depends(get_current_user),
 ):
     """Обновить лекарство"""
     try:
@@ -637,7 +652,11 @@ async def update_medicine(
 
 
 @router.delete("/{medicine_id}", status_code=204)
-async def delete_medicine(medicine_id: str, db = Depends(get_db)):
+async def delete_medicine(
+    medicine_id: str,
+    db = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
     """Удалить лекарство"""
     try:
         service = MedicineService(db)

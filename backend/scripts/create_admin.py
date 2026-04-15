@@ -15,11 +15,16 @@ async def create_admin():
     # Инициализация базы данных
     await init_db()
     
-    # Данные администратора по умолчанию
-    admin_email = "admin@pharmacy.com"
-    admin_username = "admin"
-    admin_password = "admin123"
-    admin_full_name = "Administrator"
+    # Данные администратора из конфигурации
+    from app.core.config import settings
+    import secrets
+    admin_email = settings.admin_email
+    admin_username = settings.admin_username
+    admin_password = settings.admin_password
+    if not admin_password:
+        admin_password = secrets.token_urlsafe(16)
+        print(f"[INFO] No ADMIN_PASSWORD set, generated random: {admin_password}")
+    admin_full_name = settings.admin_full_name
     
     # Проверяем, существует ли уже админ
     existing_admin = await async_db.users.find_one({"email": admin_email})

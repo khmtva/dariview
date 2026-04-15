@@ -1,3 +1,4 @@
+import re
 from fastapi import APIRouter, Depends, HTTPException, Body
 from typing import List
 from ....core.database import get_db
@@ -30,14 +31,11 @@ async def get_by_category(cat_name: str, db = Depends(get_db)):
         db_category = CATEGORY_MAP.get(cat_name, cat_name)
         
         # Поиск по регулярному выражению (регистронезависимый)
-        query = {"category": {"$regex": db_category, "$options": "i"}}
-    
-    print(f"DEBUG: Запрос '{cat_name}' -> Ищем в БД: '{query}'")
+        safe_category = re.escape(db_category)
+        query = {"category": {"$regex": safe_category, "$options": "i"}}
     
     cursor = db.medicines.find(query).limit(50)
     results = await cursor.to_list(length=50)
-    
-    print(f"DEBUG: Найдено для '{cat_name}': {len(results)} шт.")
     return {"medicines": results}
 
 @router.get("/popular")

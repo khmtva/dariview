@@ -1,4 +1,5 @@
 import os
+import re
 import urllib.parse
 from datetime import datetime
 from typing import List, Tuple, Dict, Any, Optional
@@ -170,8 +171,9 @@ class MedicineService:
         """Поиск лекарств по названию для роута /search-text"""
         try:
             # Ищем без учета регистра
+            safe_query = re.escape(query)
             cursor = self.db.medicines.find(
-                {"name": {"$regex": query, "$options": "i"}}
+                {"name": {"$regex": safe_query, "$options": "i"}}
             ).limit(limit)
             
             results = []

@@ -32,9 +32,15 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+# CORS configuration: restrict origins in production via CORS_ORIGINS env var.
+# Default allows localhost for development. Set CORS_ORIGINS to a comma-separated
+# list of allowed origins in production (e.g. "https://myapp.com,https://admin.myapp.com").
+import os as _os
+_cors_origins_env = _os.getenv("CORS_ORIGINS", "http://localhost:3000,http://localhost:8008,http://127.0.0.1:8008")
+_cors_origins = [o.strip() for o in _cors_origins_env.split(",") if o.strip()]
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=_cors_origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

@@ -4,6 +4,7 @@
 
 import asyncio
 import logging
+import re
 from typing import List, Optional, Dict, Any
 from datetime import datetime
 import aiohttp
@@ -59,11 +60,12 @@ class NDDAIntegrationService:
         
         # Сначала ищем в локальной базе
         try:
+            safe_query = re.escape(query)
             local_results = await self.medicines_collection.find({
                 "$or": [
-                    {"name": {"$regex": query, "$options": "i"}},
-                    {"manufacturer": {"$regex": query, "$options": "i"}},
-                    {"active_substances": {"$regex": query, "$options": "i"}}
+                    {"name": {"$regex": safe_query, "$options": "i"}},
+                    {"manufacturer": {"$regex": safe_query, "$options": "i"}},
+                    {"active_substances": {"$regex": safe_query, "$options": "i"}}
                 ]
             }).to_list(length=50)
             
@@ -123,8 +125,9 @@ class NDDAIntegrationService:
         
         # Сначала ищем в локальной базе
         try:
+            safe_substance = re.escape(active_substance)
             local_results = await self.medicines_collection.find({
-                "active_substances": {"$regex": active_substance, "$options": "i"}
+                "active_substances": {"$regex": safe_substance, "$options": "i"}
             }).to_list(length=100)
             
             logger.info(f"Found {len(local_results)} local results by active substance")

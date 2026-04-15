@@ -1,6 +1,7 @@
 from pydantic_settings import BaseSettings
 from typing import Optional
 import os
+import secrets
 
 
 class Settings(BaseSettings):
@@ -21,9 +22,15 @@ class Settings(BaseSettings):
     redis_cache_ttl: int = 3600  # 1 час
     
     # Настройки безопасности
-    secret_key: str = "your-secret-key-change-in-production"
+    secret_key: str = ""
     algorithm: str = "HS256"
     access_token_expire_minutes: int = 30
+
+    # Настройки администратора
+    admin_email: str = "admin@pharmacy.com"
+    admin_username: str = "admin"
+    admin_password: str = ""
+    admin_full_name: str = "Administrator"
     
     # Настройки файлов
     upload_dir: str = "uploads"
@@ -52,3 +59,14 @@ class Settings(BaseSettings):
 
 # Глобальный экземпляр настроек
 settings = Settings()
+
+# Generate a random secret key if none is configured (dev convenience).
+# In production, SECRET_KEY MUST be set explicitly via env var or .env file.
+if not settings.secret_key:
+    settings.secret_key = secrets.token_urlsafe(32)
+    import warnings
+    warnings.warn(
+        "SECRET_KEY is not set! A random key was generated for this session. "
+        "JWTs will be invalidated on restart. Set SECRET_KEY in your .env file.",
+        stacklevel=1,
+    )
