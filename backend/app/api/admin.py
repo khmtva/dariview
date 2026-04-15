@@ -8,6 +8,8 @@ from starlette import status
 
 from ..core.database import get_db
 from ..models.medicine import Medicine
+from ..models.user import User
+from ..api.v1.dependencies import get_current_admin_user
 
 
 router = APIRouter()
@@ -15,7 +17,7 @@ templates = Jinja2Templates(directory="app/templates")
 
 
 @router.get("/admin/", include_in_schema=False)
-async def admin_index(request: Request, db=Depends(get_db)):
+async def admin_index(request: Request, db=Depends(get_db), current_admin: User = Depends(get_current_admin_user)):
     """Список всех лекарств в виде HTML-таблицы."""
     cursor = db.medicines.find().sort("name", 1)
     medicines: List[Medicine] = []
@@ -29,7 +31,7 @@ async def admin_index(request: Request, db=Depends(get_db)):
 
 
 @router.get("/admin/add", include_in_schema=False)
-async def admin_add_form(request: Request):
+async def admin_add_form(request: Request, current_admin: User = Depends(get_current_admin_user)):
     """Форма добавления нового лекарства."""
     return templates.TemplateResponse(
         "admin_add.html",
@@ -47,6 +49,7 @@ async def admin_add_submit(
     active_substance: str = Form(""),
     is_recipe_needed: bool = Form(False),
     db=Depends(get_db),
+    current_admin: User = Depends(get_current_admin_user),
 ):
     """Обработка формы добавления лекарства и сохранение в MongoDB."""
     if not name.strip():
@@ -79,7 +82,7 @@ async def admin_add_submit(
 
 
 @router.post("/admin/delete/{medicine_id}", include_in_schema=False)
-async def admin_delete_medicine(medicine_id: str, db=Depends(get_db)):
+async def admin_delete_medicine(medicine_id: str, db=Depends(get_db), current_admin: User = Depends(get_current_admin_user)):
     """Удаление лекарства из админ-панели."""
     await db.medicines.delete_one({"id": medicine_id})
     return RedirectResponse(url="/admin/", status_code=status.HTTP_303_SEE_OTHER)

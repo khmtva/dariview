@@ -2,7 +2,9 @@
 Автоматическое создание администратора при старте приложения
 """
 import asyncio
+import secrets
 from app.core.database import async_db
+from app.core.config import settings
 from app.services.auth_service import AuthService
 from app.schemas.user import UserCreate
 from app.models.user import UserRole
@@ -10,10 +12,16 @@ from app.models.user import UserRole
 
 async def ensure_admin_exists():
     """Проверяет и создает администратора, если его нет"""
-    admin_email = "admin@pharmacy.com"
-    admin_username = "admin"
-    admin_password = "admin123"
-    admin_full_name = "Administrator"
+    admin_email = settings.admin_email
+    admin_username = settings.admin_username
+    admin_password = settings.admin_password
+    admin_full_name = settings.admin_full_name
+
+    if not admin_password:
+        admin_password = secrets.token_urlsafe(16)
+        password_was_generated = True
+    else:
+        password_was_generated = False
     
     # Проверяем, существует ли уже админ
     existing_admin = await async_db.users.find_one({"email": admin_email})
@@ -44,7 +52,10 @@ async def ensure_admin_exists():
         print("[SUCCESS] Administrator automatically created!")
         print(f"   Email: {admin.email}")
         print(f"   Username: {admin.username}")
-        print(f"   Password: {admin_password}")
+        if password_was_generated:
+            print(f"   Generated password: {admin_password}")
+            print("[WARNING] ADMIN_PASSWORD was not set. A random password was generated.")
+            print("[WARNING] Set ADMIN_PASSWORD in your .env to use a fixed password.")
         print("[WARNING] IMPORTANT: Change password after first login!")
         print("=" * 50)
         

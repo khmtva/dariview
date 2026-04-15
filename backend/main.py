@@ -33,10 +33,12 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
-# Настройка CORS
+# CORS: restrict origins in production via CORS_ORIGINS env var.
+_cors_origins_env = os.getenv("CORS_ORIGINS", "http://localhost:3000,http://localhost:8008,http://127.0.0.1:8008")
+_cors_origins = [o.strip() for o in _cors_origins_env.split(",") if o.strip()]
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=_cors_origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -51,9 +53,6 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 # Добавляем "app", так как твоя папка uploads лежит внутри backend/app/
 uploads_path = os.path.join(BASE_DIR, "app", "uploads") 
 
-print(f"\n--- DEBUG INFO ---")
-print(f"Server is looking for images in: {uploads_path}")
-print(f"------------------\n")
 
 # Проверка существования папки
 if not os.path.exists(uploads_path):
@@ -63,16 +62,19 @@ if not os.path.exists(uploads_path):
 @app.get("/uploads/{file_path:path}")
 async def serve_upload(file_path: str):
     """Раздача файлов с корректными заголовками"""
-    # Декодируем путь (на случай русских названий в URL)
     import urllib.parse
     decoded_path = urllib.parse.unquote(file_path)
-    
-    file_full_path = os.path.join(uploads_path, decoded_path)
-    
+
+    # Prevent path traversal attacks
+    file_full_path = os.path.realpath(os.path.join(uploads_path, decoded_path))
+    uploads_real = os.path.realpath(uploads_path)
+    if not file_full_path.startswith(uploads_real + os.sep) and file_full_path != uploads_real:
+        raise HTTPException(status_code=400, detail="Invalid file path")
+
     if os.path.exists(file_full_path) and os.path.isfile(file_full_path):
         return FileResponse(file_full_path)
     
-    raise HTTPException(status_code=404, detail=f"File not found at {file_full_path}")
+    raise HTTPException(status_code=404, detail="File not found")
 
 @app.get("/")
 async def root():
