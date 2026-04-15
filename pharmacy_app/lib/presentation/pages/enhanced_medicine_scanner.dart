@@ -1067,7 +1067,7 @@ class _BottomPanel extends StatelessWidget {
                             child: med.imageUrl != null 
                               ? Image.network(
                                   // Исправлено: используем imageUrl вместо image
-                                  med.imageUrl!.startsWith('http') ? med.imageUrl! : '${AppConstants.apiBaseUrl.replaceAll('/api/v1', '')}/uploads/${med.imageUrl}',
+                                  med.imageUrl!.startsWith('http') ? med.imageUrl! : '${AppConstants.apiBaseUrl.replaceAll('/api', '')}/uploads/${med.imageUrl}',
                                   width: 50, height: 50, fit: BoxFit.cover,
                                   errorBuilder: (_, __, ___) => const Icon(Icons.medication, color: Colors.white30),
                                 )
