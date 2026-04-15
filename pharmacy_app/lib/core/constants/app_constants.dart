@@ -7,7 +7,7 @@ class AppConstants {
   AppConstants._();
 
   // API константы
-  static const String apiBaseUrl = "http://127.0.0.1:8008/api/v1";
+  static const String apiBaseUrl = "http://localhost:8008/api";
 
   static const String apiVersion = 'v1';
   static const int connectTimeout = 30000; // 30 секунд
