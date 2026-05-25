@@ -1,6 +1,8 @@
 from fastapi import APIRouter, Depends, HTTPException, Body
 from typing import List
 from ....core.database import get_db
+from ....models.medicine import Medicine
+from ....services.medicine_service import MedicineService, get_medicine_service
 
 router = APIRouter()
 
@@ -72,3 +74,46 @@ async def get_medicine(medicine_id: str, db = Depends(get_db)):
     if not medicine:
         raise HTTPException(status_code=404, detail="Not found")
     return medicine
+
+@router.put("/{medicine_id}")
+async def update_medicine(
+    medicine_id: str,
+    medicine_update: dict = Body(...),
+    db = Depends(get_db)
+):
+    """Обновление лекарства через REST API"""
+    existing = await db.medicines.find_one({"id": medicine_id})
+    if not existing:
+        raise HTTPException(status_code=404, detail="Medicine not found")
+    
+    # Обновляем только предоставленные поля
+    update_data = {}
+    if "name" in medicine_update:
+        update_data["name"] = medicine_update["name"]
+    if "manufacturer" in medicine_update:
+        update_data["manufacturer"] = medicine_update["manufacturer"]
+    if "price" in medicine_update:
+        update_data["price"] = medicine_update["price"]
+    if "limit_retail_price" in medicine_update:
+        update_data["limit_retail_price"] = medicine_update["limit_retail_price"]
+    if "description" in medicine_update:
+        update_data["description"] = medicine_update["description"]
+    if "image_url" in medicine_update:
+        update_data["image_url"] = medicine_update["image_url"]
+    if "image_fit" in medicine_update:
+        update_data["image_fit"] = medicine_update["image_fit"]
+    if "active_substances" in medicine_update:
+        update_data["active_substances"] = medicine_update["active_substances"]
+    if "prescription_required" in medicine_update:
+        update_data["prescription_required"] = medicine_update["prescription_required"]
+    if "dosage" in medicine_update:
+        update_data["dosage"] = medicine_update["dosage"]
+    if "contraindications" in medicine_update:
+        update_data["contraindications"] = medicine_update["contraindications"]
+    
+    if update_data:
+        await db.medicines.update_one({"id": medicine_id}, {"$set": update_data})
+    
+    # Возвращаем обновленный документ
+    updated = await db.medicines.find_one({"id": medicine_id})
+    return updated

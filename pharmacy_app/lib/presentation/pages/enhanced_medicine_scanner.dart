@@ -1252,7 +1252,7 @@ class _ScanHint extends StatelessWidget {
       ),
       ScanState.ready => (
         Icons.crop_free,
-        'Наведи камеру на упаковку',
+        'Наведите камеру на упаковку',
         Colors.white60,
       ),
     };

@@ -3,6 +3,7 @@ from pymongo import MongoClient
 import redis
 from typing import Optional
 from loguru import logger
+import asyncio
 from .config import settings
 
 # MongoDB соединения
@@ -42,8 +43,6 @@ async def init_db():
         logger.info("MongoDB connection established")
         
         # Создание индексов для коллекции лекарств
-        # Убираем unique для name, так как могут быть лекарства с одинаковым названием
-        # от разных производителей
         try:
             await async_db.medicines.create_index("name")
         except Exception:
@@ -77,6 +76,20 @@ async def init_db():
             pass
         
         logger.info("Database indexes created")
+
+        # 🚀 АВТОЗАПУСК СИНХРОНИЗАЦИИ ЦЕН ТЕПЕРЬ ТУТ (ВНУТРИ ИНИЦИАЛИЗАЦИИ БАЗЫ!)
+        try:
+            from app.services.medicine_service import MedicineService
+            
+            logger.info("Запуск автоматической проверки и синхронизации цен с реестром РК...")
+            # Используем нашу асинхронную базу данных async_db
+            medicine_service = MedicineService(async_db) 
+            
+            # Запускаем фоновую задачу, чтобы сервер не ждал её завершения при старте
+            asyncio.create_task(medicine_service.sync_database_prices())
+            
+        except Exception as e:
+            logger.error(f"⚠️ Не удалось запустить скрипт обновления цен: {e}")
         
     except Exception as e:
         logger.error(f"MongoDB connection failed: {e}")

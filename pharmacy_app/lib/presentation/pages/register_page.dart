@@ -87,6 +87,7 @@ class _RegisterPageState extends State<RegisterPage> {
                     fontSize: 28,
                     fontWeight: FontWeight.bold,
                     color: HimsTheme.black,
+                    letterSpacing: -0.5,
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -94,7 +95,7 @@ class _RegisterPageState extends State<RegisterPage> {
                   'Заполните форму для регистрации',
                   style: TextStyle(
                     fontSize: 16,
-                    color: HimsTheme.grayDark,
+                    color: HimsTheme.grayMedium,
                   ),
                 ),
                 const SizedBox(height: 32),
@@ -105,6 +106,7 @@ class _RegisterPageState extends State<RegisterPage> {
                   decoration: const InputDecoration(
                     labelText: 'Полное имя (необязательно)',
                     hintText: 'Иван Иванов',
+                    prefixIcon: Icon(Icons.person_outline, color: HimsTheme.grayMedium),
                   ),
                 ),
                 const SizedBox(height: 16),
@@ -115,6 +117,7 @@ class _RegisterPageState extends State<RegisterPage> {
                   decoration: const InputDecoration(
                     labelText: 'Имя пользователя',
                     hintText: 'username',
+                    prefixIcon: Icon(Icons.account_circle_outlined, color: HimsTheme.grayMedium),
                   ),
                   validator: (value) {
                     if (value == null || value.isEmpty) {
@@ -135,6 +138,7 @@ class _RegisterPageState extends State<RegisterPage> {
                   decoration: const InputDecoration(
                     labelText: 'Email',
                     hintText: 'your@email.com',
+                    prefixIcon: Icon(Icons.email_outlined, color: HimsTheme.grayMedium),
                   ),
                   validator: (value) {
                     if (value == null || value.isEmpty) {
@@ -155,11 +159,13 @@ class _RegisterPageState extends State<RegisterPage> {
                   decoration: InputDecoration(
                     labelText: 'Пароль',
                     hintText: 'Минимум 6 символов',
+                    prefixIcon: const Icon(Icons.lock_outlined, color: HimsTheme.grayMedium),
                     suffixIcon: IconButton(
                       icon: Icon(
                         _obscurePassword
                             ? Icons.visibility_outlined
                             : Icons.visibility_off_outlined,
+                        color: HimsTheme.grayMedium,
                       ),
                       onPressed: () {
                         setState(() {
@@ -187,11 +193,13 @@ class _RegisterPageState extends State<RegisterPage> {
                   decoration: InputDecoration(
                     labelText: 'Подтвердите пароль',
                     hintText: 'Повторите пароль',
+                    prefixIcon: const Icon(Icons.lock_outline, color: HimsTheme.grayMedium),
                     suffixIcon: IconButton(
                       icon: Icon(
                         _obscureConfirmPassword
                             ? Icons.visibility_outlined
                             : Icons.visibility_off_outlined,
+                        color: HimsTheme.grayMedium,
                       ),
                       onPressed: () {
                         setState(() {
@@ -216,7 +224,7 @@ class _RegisterPageState extends State<RegisterPage> {
                 ElevatedButton(
                   onPressed: authProvider.isLoading ? null : _handleRegister,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: HimsTheme.black,
+                    backgroundColor: HimsTheme.primaryBlue,
                     foregroundColor: HimsTheme.white,
                     padding: const EdgeInsets.symmetric(vertical: 16),
                     shape: RoundedRectangleBorder(

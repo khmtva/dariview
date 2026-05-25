@@ -23,6 +23,11 @@ class MedicineBase(BaseModel):
     pharmacological_group: Optional[str] = Field(None, description="Фармакологическая группа")
     category: Optional[str] = Field(None, description="Категория лекарства (flu, pain, heart, vitamins, stomach, allergy, fever)")
 
+    limit_manufacturer_price: Optional[float] = Field(0.0, description="Предельная цена производителя")
+    limit_wholesale_price: Optional[float] = Field(0.0, description="Предельная цена для оптовой реализации")
+    limit_retail_price: Optional[float] = Field(0.0, description="Предельная цена для розничной реализации")
+    is_price_legal: Optional[bool] = Field(True, description="Флаг: не превышает ли цена аптеки гослимит")
+
 
 class MedicineCreate(MedicineBase):
     """Схема для создания лекарства"""
@@ -48,6 +53,11 @@ class MedicineUpdate(BaseModel):
     indications: Optional[List[str]] = None
     pharmacological_group: Optional[str] = None
     category: Optional[str] = None
+
+    limit_manufacturer_price: Optional[float] = None
+    limit_wholesale_price: Optional[float] = None
+    limit_retail_price: Optional[float] = None
+    is_price_legal: Optional[bool] = None
 
 
 class MedicineResponse(MedicineBase):

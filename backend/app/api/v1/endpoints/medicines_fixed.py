@@ -1,9 +1,3 @@
-"""Конечные точки API для управления лекарствами.
-
-ВАЖНО: Порядок маршрутов критичен в FastAPI!
-Статические маршруты (/recognize, /search) должны идти ДО динамических (/{medicine_id}).
-"""
-
 from fastapi import APIRouter, Depends, HTTPException, UploadFile, File, Query, Body, Request
 import shutil
 import uuid
@@ -144,13 +138,11 @@ async def recognize_medicine_base64(
         if not base64_string:
             raise HTTPException(status_code=400, detail="No image data provided")
         
-        # Улучшенная обработка data URL (data:image/jpeg;base64,...)
         if ";base64," in base64_string:
             base64_string = base64_string.split(";base64,")[1]
         elif "base64," in base64_string:
             base64_string = base64_string.split("base64,")[1]
         
-        # Удаляем возможные пробелы и переносы строк
         base64_string = base64_string.strip().replace("\n", "").replace("\r", "")
         
         try:
@@ -159,7 +151,6 @@ async def recognize_medicine_base64(
             logger.error(f"Base64 decode error: {decode_error}")
             raise HTTPException(status_code=400, detail=f"Invalid base64 data: {decode_error}")
         
-        # Проверяем размер изображения
         if len(image_bytes) > settings.max_file_size:
             raise HTTPException(
                 status_code=400, 
@@ -247,7 +238,7 @@ async def get_medicines_by_category_endpoint(
     per_page: int = Query(20, ge=1, le=100),
     db = Depends(get_db)
 ):
-    """Получить лекарства по категории (indications, pharmacological_group или categories)"""
+    """Получить лекарства по категории"""
     try:
         medicine_service = MedicineService(db)
         medicines, total = await medicine_service.get_medicines_by_category(
@@ -273,7 +264,7 @@ async def search_medicines(
     use_ndda: bool = Query(False, description="Использовать внешний реестр"),
     db = Depends(get_db)
 ):
-    """Поиск лекарств по названию или активному веществу"""
+    """Поиск лекарств"""
     try:
         medicine_service = MedicineService(db)
         
@@ -303,12 +294,6 @@ async def search_medicines(
         raise HTTPException(status_code=500, detail=str(e))
 
 
-@router.post("/test")
-async def test_endpoint():
-    """Тестовый эндпоинт"""
-    return {"message": "Test endpoint works", "status": "ok"}
-
-
 @router.post("/search-text", response_model=MedicineSearchResponse)
 async def search_medicine_by_text(
     request: MedicineTextSearchRequest,
@@ -316,84 +301,32 @@ async def search_medicine_by_text(
 ):
     try:
         medicine_service = MedicineService(db)
-        # Название метода должно СТРОГО совпадать с тем, что мы написали в сервисе выше
         results = await medicine_service.search_medicines_by_name(request.query, limit=10)
-        
-        return MedicineSearchResponse(
-            medicines=results,
-            total=len(results),
-            query=request.query
-        )
+        return MedicineSearchResponse(medicines=results, total=len(results), query=request.query)
     except Exception as e:
         logger.error(f"Search error: {e}")
         raise HTTPException(status_code=500, detail=f"Internal error: {str(e)}")
 
 
-@router.post("/upload")
-async def upload_image(file: UploadFile = File(...), request: Request = None):
-    """Загрузка изображения"""
-    try:
-        os.makedirs("app/static/images", exist_ok=True)
-        
-        file_ext = os.path.splitext(file.filename)[1] or ".jpg"
-        filename = f"{uuid.uuid4()}{file_ext}"
-        file_path = f"app/static/images/{filename}"
-        
-        with open(file_path, "wb") as buffer:
-            shutil.copyfileobj(file.file, buffer)
-        
-        base_url = str(request.base_url) if request else "/"
-        return {"url": f"{base_url}static/images/{filename}"}
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Failed to upload: {str(e)}")
-
-
 @router.post("/find-image")
 async def find_medicine_image(query: dict = Body(...)):
-    """Поиск изображения лекарства в интернете"""
+    """Поиск изображения в интернете"""
     search_query = query.get("query")
     if not search_query:
         raise HTTPException(status_code=400, detail="Query required")
-    
     try:
         with DDGS() as ddgs:
-            results = list(ddgs.images(
-                keywords=search_query,
-                region="ru-ru",
-                safesearch="moderate",
-                max_results=1
-            ))
+            results = list(ddgs.images(keywords=search_query, region="ru-ru", safesearch="moderate", max_results=1))
             if results:
                 return {"image_url": results[0].get("image")}
         return {"image_url": None}
-    except Exception as e:
+    except Exception:
         return {"image_url": None}
 
 
-@router.post("/sync-ndda")
-async def sync_ndda_medicines(
-    limit: int = Query(100, ge=1, le=1000),
-    db = Depends(get_db)
-):
-    """Синхронизация лекарств из NDDA"""
-    try:
-        ndda_service = NDDAIntegrationService(db)
-        added_count = await ndda_service.sync_medicines_from_ndda(limit)
-        return {"message": "Sync completed", "added_count": added_count, "status": "success"}
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Sync error: {str(e)}")
-
-
-@router.get("/reference-data")
-async def get_reference_data(db = Depends(get_db)):
-    """Получить справочные данные из NDDA"""
-    try:
-        ndda_service = NDDAIntegrationService(db)
-        reference_data = await ndda_service.get_reference_data()
-        return {"reference_data": reference_data, "status": "success"}
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Error: {str(e)}")
-
+# =============================================================================
+# АНАЛОГИ И КЭШИРОВАНИЕ (Исправленные методы)
+# =============================================================================
 
 @router.post("/find-analogs", response_model=MedicineAnalogResponse)
 async def find_medicine_analogs_post(
@@ -401,12 +334,6 @@ async def find_medicine_analogs_post(
     db = Depends(get_db),
     redis_client = Depends(get_redis)
 ):
-    """
-    Поиск аналогов лекарства (POST метод для Flutter).
-    
-    Принимает JSON: {"medicine_id": "..."}
-    Возвращает список аналогов.
-    """
     try:
         medicine_id = request.get("medicine_id")
         if not medicine_id:
@@ -416,23 +343,21 @@ async def find_medicine_analogs_post(
         if redis_client:
             cached = redis_client.get(cache_key)
             if cached:
-                import json
                 return MedicineAnalogResponse(**json.loads(cached))
         
         service = MedicineService(db)
         analog_matches = await service.find_analogs(medicine_id)
-        
-        # Конвертируем AnalogMatch в MedicineResponse для совместимости
-        analogs = [match.medicine for match in analog_matches]
-        
+        # analog_matches может быть списком словарей или объектов AnalogMatch
+        if analog_matches and isinstance(analog_matches[0], dict):
+            analogs = [match.get('medicine', match) for match in analog_matches]
+        else:
+            analogs = [match.medicine for match in analog_matches]
         result = MedicineAnalogResponse(medicine_id=medicine_id, analogs=analogs)
         
         if redis_client:
-            redis_client.setex(cache_key, settings.redis_cache_ttl, result.json())
+            redis_client.setex(cache_key, settings.redis_cache_ttl, json.dumps(result.dict(), default=str))
         
         return result
-    except HTTPException:
-        raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
@@ -443,12 +368,6 @@ async def find_medicine_analogs_detailed_post(
     db = Depends(get_db),
     redis_client = Depends(get_redis)
 ):
-    """
-    Поиск аналогов лекарства с расширенной информацией (POST метод для Flutter).
-    
-    Принимает JSON: {"medicine_id": "..."}
-    Возвращает список аналогов с детальной информацией.
-    """
     try:
         medicine_id = request.get("medicine_id")
         if not medicine_id:
@@ -458,13 +377,10 @@ async def find_medicine_analogs_detailed_post(
         if redis_client:
             cached = redis_client.get(cache_key)
             if cached:
-                import json
                 return MedicineAnalogDetailedResponse(**json.loads(cached))
         
         service = MedicineService(db)
         analog_matches = await service.find_analogs(medicine_id)
-        
-        # Получаем информацию об исходном лекарстве
         source_medicine = await service.get_medicine_by_id(medicine_id)
         
         result = MedicineAnalogDetailedResponse(
@@ -476,18 +392,12 @@ async def find_medicine_analogs_detailed_post(
         )
         
         if redis_client:
-            redis_client.setex(cache_key, settings.redis_cache_ttl, result.json())
+            redis_client.setex(cache_key, settings.redis_cache_ttl, json.dumps(result.dict(), default=str))
         
         return result
-    except HTTPException:
-        raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
-
-# =============================================================================
-# ДИНАМИЧЕСКИЕ МАРШРУТЫ (должны идти последними)
-# =============================================================================
 
 @router.get("/{medicine_id}/analogs", response_model=MedicineAnalogResponse)
 async def get_medicine_analogs(
@@ -495,25 +405,24 @@ async def get_medicine_analogs(
     db = Depends(get_db),
     redis_client = Depends(get_redis)
 ):
-    """Получить аналоги лекарства (базовый формат)"""
+    cache_key = f"analogs:{medicine_id}"
+    if redis_client:
+        cached = redis_client.get(cache_key)
+        if cached:
+            return MedicineAnalogResponse(**json.loads(cached))
+            
     try:
-        cache_key = f"analogs:{medicine_id}"
-        if redis_client:
-            cached = redis_client.get(cache_key)
-            if cached:
-                import json
-                return MedicineAnalogResponse(**json.loads(cached))
-        
         service = MedicineService(db)
         analog_matches = await service.find_analogs(medicine_id)
-        
-        # Конвертируем AnalogMatch в MedicineResponse для совместимости
-        analogs = [match.medicine for match in analog_matches]
-        
+        # analog_matches может быть списком словарей или объектов AnalogMatch
+        if analog_matches and isinstance(analog_matches[0], dict):
+            analogs = [match.get('medicine', match) for match in analog_matches]
+        else:
+            analogs = [match.medicine for match in analog_matches]
         result = MedicineAnalogResponse(medicine_id=medicine_id, analogs=analogs)
         
         if redis_client:
-            redis_client.setex(cache_key, settings.redis_cache_ttl, result.json())
+            redis_client.setex(cache_key, settings.redis_cache_ttl, json.dumps(result.dict(), default=str))
         
         return result
     except Exception as e:
@@ -526,27 +435,15 @@ async def get_medicine_analogs_detailed(
     db = Depends(get_db),
     redis_client = Depends(get_redis)
 ):
-    """
-    Получить аналоги лекарства с расширенной информацией.
-    
-    Включает:
-    - Источник аналога (local/ndda)
-    - Пояснение, почему препарат считается аналогом
-    - Оценку соответствия (confidence score)
-    - Совпадение по активным веществам, фармакологической группе, возрастным группам
-    """
     try:
         cache_key = f"analogs:detailed:{medicine_id}"
         if redis_client:
             cached = redis_client.get(cache_key)
             if cached:
-                import json
                 return MedicineAnalogDetailedResponse(**json.loads(cached))
         
         service = MedicineService(db)
         analog_matches = await service.find_analogs(medicine_id)
-        
-        # Получаем информацию об исходном лекарстве
         source_medicine = await service.get_medicine_by_id(medicine_id)
         
         result = MedicineAnalogDetailedResponse(
@@ -558,33 +455,16 @@ async def get_medicine_analogs_detailed(
         )
         
         if redis_client:
-            redis_client.setex(cache_key, settings.redis_cache_ttl, result.json())
+            redis_client.setex(cache_key, settings.redis_cache_ttl, json.dumps(result.dict(), default=str))
         
         return result
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
 
-@router.get("/{medicine_id}/ndda")
-async def get_medicine_by_id_ndda(medicine_id: str, db = Depends(get_db)):
-    """Получить лекарство по ID через NDDA API"""
-    try:
-        ndda_service = NDDAIntegrationService(db)
-        
-        medicine = await ndda_service.get_medicine_by_id(medicine_id)
-        if medicine:
-            return medicine
-        
-        ndda_results = await ndda_service.search_medicines(medicine_id, use_ndda=True)
-        if ndda_results:
-            return ndda_results[0]
-        
-        raise HTTPException(status_code=404, detail="Medicine not found in NDDA")
-    except HTTPException:
-        raise
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=f"NDDA error: {str(e)}")
-
+# =============================================================================
+# ДИНАМИЧЕСКИЕ МАРШРУТЫ (должны идти последними)
+# =============================================================================
 
 @router.get("/{medicine_id}", response_model=MedicineResponse)
 async def get_medicine(
@@ -592,15 +472,13 @@ async def get_medicine(
     db = Depends(get_db),
     redis_client = Depends(get_redis)
 ):
-    """Получить лекарство по ID"""
+    cache_key = f"medicine:{medicine_id}"
+    if redis_client:
+        cached = redis_client.get(cache_key)
+        if cached:
+            return MedicineResponse(**json.loads(cached))
+
     try:
-        cache_key = f"medicine:{medicine_id}"
-        if redis_client:
-            cached = redis_client.get(cache_key)
-            if cached:
-                import json
-                return MedicineResponse(**json.loads(cached))
-        
         service = MedicineService(db)
         medicine = await service.get_medicine_by_id(medicine_id)
         
@@ -608,12 +486,13 @@ async def get_medicine(
             raise HTTPException(status_code=404, detail="Medicine not found")
         
         if redis_client:
-            redis_client.setex(cache_key, settings.redis_cache_ttl, medicine.json())
+            redis_client.setex(cache_key, settings.redis_cache_ttl, json.dumps(medicine, default=str))
         
         return medicine
     except HTTPException:
         raise
     except Exception as e:
+        logger.error(f"Ошибка GET medicine: {traceback.format_exc()}")
         raise HTTPException(status_code=500, detail=str(e))
 
 
@@ -623,28 +502,22 @@ async def update_medicine(
     medicine_update: MedicineUpdate,
     db = Depends(get_db),
 ):
-    """Обновить лекарство"""
     try:
         service = MedicineService(db)
         updated = await service.update_medicine(medicine_id, medicine_update.dict(exclude_unset=True))
         if not updated:
             raise HTTPException(status_code=404, detail="Medicine not found")
         return updated
-    except HTTPException:
-        raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
 
 @router.delete("/{medicine_id}", status_code=204)
 async def delete_medicine(medicine_id: str, db = Depends(get_db)):
-    """Удалить лекарство"""
     try:
         service = MedicineService(db)
         deleted = await service.delete_medicine(medicine_id)
         if not deleted:
             raise HTTPException(status_code=404, detail="Medicine not found")
-    except HTTPException:
-        raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))

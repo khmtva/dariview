@@ -17,8 +17,8 @@ class _OnboardingPageState extends State<OnboardingPage> {
 
   final List<OnboardingItem> _pages = [
     const OnboardingItem(
-      title: 'Choose Treats Online',
-      description: 'Найдите и закажите лекарства онлайн',
+      title: 'Выберите лекарства',
+      description: 'Найдите лекарства по названию',
       image: Icons.medication,
     ),
     const OnboardingItem(
@@ -53,7 +53,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: HimsTheme.primaryBeige,
+      backgroundColor: HimsTheme.white,
       body: SafeArea(
         child: Column(
           children: [
@@ -63,8 +63,8 @@ class _OnboardingPageState extends State<OnboardingPage> {
               child: TextButton(
                 onPressed: _completeOnboarding,
                 child: const Text(
-                  'Skip',
-                  style: TextStyle(color: HimsTheme.black, fontSize: 16),
+                  'Пропустить',
+                  style: TextStyle(color: HimsTheme.grayDark, fontSize: 16),
                 ),
               ),
             ),
@@ -96,7 +96,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
                   height: 8,
                   decoration: BoxDecoration(
                     color: _currentPage == index
-                        ? HimsTheme.black
+                        ? HimsTheme.primaryBlue
                         : HimsTheme.grayMedium,
                     borderRadius: BorderRadius.circular(4),
                   ),
@@ -123,7 +123,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
                     }
                   },
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: HimsTheme.black,
+                    backgroundColor: HimsTheme.primaryBlue,
                     foregroundColor: HimsTheme.white,
                     padding: const EdgeInsets.symmetric(vertical: 16),
                     shape: RoundedRectangleBorder(
@@ -131,7 +131,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
                     ),
                   ),
                   child: Text(
-                    _currentPage < _pages.length - 1 ? 'Next' : 'Get Started',
+                    _currentPage < _pages.length - 1 ? 'Далее' : 'Начать',
                     style: const TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w600,
@@ -178,10 +178,10 @@ class _OnboardingContent extends StatelessWidget {
             width: 200,
             height: 200,
             decoration: BoxDecoration(
-              color: HimsTheme.white,
+              color: HimsTheme.lightBlue,
               borderRadius: BorderRadius.circular(16),
             ),
-            child: Icon(item.image, size: 100, color: HimsTheme.black),
+            child: Icon(item.image, size: 100, color: HimsTheme.primaryBlue),
           ),
           const SizedBox(height: 48),
           Text(
@@ -190,13 +190,14 @@ class _OnboardingContent extends StatelessWidget {
               fontSize: 28,
               fontWeight: FontWeight.bold,
               color: HimsTheme.black,
+              letterSpacing: -0.5,
             ),
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 16),
           Text(
             item.description,
-            style: const TextStyle(fontSize: 16, color: HimsTheme.grayDark),
+            style: const TextStyle(fontSize: 16, color: HimsTheme.grayMedium),
             textAlign: TextAlign.center,
           ),
         ],

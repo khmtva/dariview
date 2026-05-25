@@ -22,6 +22,7 @@ class _AddMedicinePageState extends State<AddMedicinePage> {
   final _nameController = TextEditingController();
   final _manufacturerController = TextEditingController();
   final _priceController = TextEditingController();
+  final _limitRetailPriceController = TextEditingController();
   final _descriptionController = TextEditingController();
   final _dosageController = TextEditingController();
 
@@ -42,12 +43,13 @@ class _AddMedicinePageState extends State<AddMedicinePage> {
       _nameController.text = m.name;
       _manufacturerController.text = m.manufacturer;
       _priceController.text = (m.price ?? 0).toStringAsFixed(0);
+      _limitRetailPriceController.text = (m.limitRetailPrice ?? 0).toStringAsFixed(0);
       _descriptionController.text = m.description ?? '';
       _dosageController.text = m.dosage ?? '';
       _contraindicationsController.text = m.contraindications ?? '';
       _imageUrlController.text = m.imageUrl ?? '';
 
-      _imageFit = m.imageFit;
+      _imageFit = (m.imageFit == 'contain' || m.imageFit == 'cover') ? m.imageFit : 'contain';
       _prescriptionRequired = m.prescriptionRequired;
     }
   }
@@ -57,6 +59,7 @@ class _AddMedicinePageState extends State<AddMedicinePage> {
     _nameController.dispose();
     _manufacturerController.dispose();
     _priceController.dispose();
+    _limitRetailPriceController.dispose();
     _descriptionController.dispose();
     _dosageController.dispose();
     _contraindicationsController.dispose();
@@ -120,6 +123,25 @@ class _AddMedicinePageState extends State<AddMedicinePage> {
                     final parsed = double.tryParse(value.replaceAll(',', '.'));
                     if (parsed == null || parsed <= 0) {
                       return 'Некорректная цена';
+                    }
+                    return null;
+                  },
+                ),
+                const SizedBox(height: 12),
+                TextFormField(
+                  controller: _limitRetailPriceController,
+                  decoration: const InputDecoration(
+                    labelText: 'Предельная цена (опционально)',
+                    suffixText: '₸',
+                    helperText: 'Максимальная цена из реестра РК',
+                  ),
+                  keyboardType: TextInputType.number,
+                  validator: (value) {
+                    if (value != null && value.trim().isNotEmpty) {
+                      final parsed = double.tryParse(value.replaceAll(',', '.'));
+                      if (parsed == null || parsed < 0) {
+                        return 'Некорректная предельная цена';
+                      }
                     }
                     return null;
                   },
@@ -260,7 +282,10 @@ class _AddMedicinePageState extends State<AddMedicinePage> {
     });
 
     final price = double.parse(_priceController.text.replaceAll(',', '.'));
-
+    final limitRetailPriceText = _limitRetailPriceController.text.trim();
+    final limitRetailPrice = limitRetailPriceText.isNotEmpty
+        ? double.parse(limitRetailPriceText.replaceAll(',', '.'))
+        : null;
 
     bool success;
 
@@ -271,8 +296,9 @@ class _AddMedicinePageState extends State<AddMedicinePage> {
         name: _nameController.text.trim(),
         manufacturer: _manufacturerController.text.trim(),
         price: price,
-        imageUrl: _imageUrlController.text.trim().isEmpty 
-            ? null 
+        limitRetailPrice: limitRetailPrice,
+        imageUrl: _imageUrlController.text.trim().isEmpty
+            ? null
             : _imageUrlController.text.trim(),
         imageFit: _imageFit,
         description: _descriptionController.text.trim().isEmpty
@@ -292,8 +318,9 @@ class _AddMedicinePageState extends State<AddMedicinePage> {
         name: _nameController.text.trim(),
         manufacturer: _manufacturerController.text.trim(),
         price: price,
-        imageUrl: _imageUrlController.text.trim().isEmpty 
-            ? null 
+        limitRetailPrice: limitRetailPrice,
+        imageUrl: _imageUrlController.text.trim().isEmpty
+            ? null
             : _imageUrlController.text.trim(),
         imageFit: _imageFit,
         description: _descriptionController.text.trim().isEmpty

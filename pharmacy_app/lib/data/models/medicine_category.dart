@@ -10,7 +10,7 @@ const Map<String, String> categoryMapping = {
   'Аллергия': 'allergy',
   'Жар': 'fever',
   'Температура': 'fever',
-  'Обезболивающие': 'painkillers',
+  'Обезболивающие': 'pain',
 };
 
 /// Модель категории лекарств

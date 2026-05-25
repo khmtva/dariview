@@ -78,8 +78,8 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
           
           return Container(
             height: MediaQuery.of(context).size.height * 0.8,
-            decoration: const BoxDecoration(
-              color: HimsTheme.white,
+            decoration: BoxDecoration(
+              color: Theme.of(context).colorScheme.surface,
               borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
             ),
             child: Column(
@@ -163,14 +163,15 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
                                       borderRadius: BorderRadius.circular(12),
                                     ),
                                     child: medicine.imageUrl != null && medicine.imageUrl!.isNotEmpty
-                                      ? ClipRRect(
-                                          borderRadius: BorderRadius.circular(12),
-                                          child: Image.network(
-                                            medicine.imageUrl!,
-                                            width: 80,
-                                            height: 80,
-                                            fit: BoxFit.cover,
-                                            errorBuilder: (_, __, ___) => Icon(Icons.medication, color: category.color),
+                                      ? Padding(
+                                          padding: const EdgeInsets.all(8),
+                                          child: ClipRRect(
+                                            borderRadius: BorderRadius.circular(8),
+                                            child: Image.network(
+                                              medicine.imageUrl!,
+                                              fit: BoxFit.contain,
+                                              errorBuilder: (_, __, ___) => Icon(Icons.medication, color: category.color),
+                                            ),
                                           ),
                                         )
                                       : Icon(Icons.medication, color: category.color),
@@ -230,7 +231,7 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
     final provider = context.watch<MedicineProvider>();
  
     return Scaffold(
-      backgroundColor: HimsTheme.white,
+      backgroundColor: Theme.of(context).colorScheme.surface,
       body: CustomScrollView(
         slivers: [
           // 1. Красочный градиентный хедер
@@ -243,7 +244,7 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
                   colors: [
                     HimsTheme.primaryBlue.withOpacity(0.15),
                     HimsTheme.secondaryBlue.withOpacity(0.1),
-                    HimsTheme.white,
+                    Theme.of(context).colorScheme.surface,
                   ],
                 ),
               ),
@@ -260,11 +261,11 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
                           Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const Text(
+                              Text(
                                 'Добро пожаловать',
                                 style: TextStyle(
                                   fontSize: 14,
-                                  color: HimsTheme.grayMedium,
+                                  color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6),
                                 ),
                               ),
                               const SizedBox(height: 4),
@@ -323,7 +324,7 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
                       // Поисковое поле с кнопкой сканера
                       Container(
                         decoration: BoxDecoration(
-                          color: HimsTheme.white,
+                          color: Theme.of(context).colorScheme.surface,
                           borderRadius: BorderRadius.circular(16),
                           boxShadow: [
                             BoxShadow(
@@ -341,7 +342,7 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
                                 decoration: InputDecoration(
                                   hintText: 'Найти лекарство, МНН или симптом...',
                                   hintStyle: TextStyle(
-                                    color: HimsTheme.grayMedium.withOpacity(0.7),
+                                    color: Theme.of(context).colorScheme.onSurface.withOpacity(0.5),
                                   ),
                                   prefixIcon: const Icon(
                                     Icons.search,
@@ -365,9 +366,9 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
                                     return const SizedBox.shrink();
                                   }
                                   return IconButton(
-                                    icon: const Icon(
+                                    icon: Icon(
                                       Icons.clear,
-                                      color: HimsTheme.grayMedium,
+                                      color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6),
                                     ),
                                     onPressed: () {
                                       _searchController.clear();
@@ -464,7 +465,7 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
           Icon(
             Icons.search_off,
             size: 80,
-            color: HimsTheme.grayMedium.withOpacity(0.5),
+            color: Theme.of(context).colorScheme.onSurface.withOpacity(0.3),
           ),
           const SizedBox(height: 16),
           const Text(
@@ -528,12 +529,12 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
         
         // Основное найденное лекарство
         if (mainMedicine != null) ...[
-          const Text(
+          Text(
             'Лекарство',
             style: TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.w700,
-              color: HimsTheme.black,
+              color: Theme.of(context).colorScheme.onSurface,
             ),
           ),
           const SizedBox(height: 8),
@@ -578,11 +579,11 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
             ],
           ),
           const SizedBox(height: 8),
-          const Text(
+          Text(
             'Лекарства с похожим составом и эффектом',
             style: TextStyle(
               fontSize: 13,
-              color: HimsTheme.grayMedium,
+              color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6),
             ),
           ),
           const SizedBox(height: 12),
@@ -635,7 +636,7 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(
-        color: HimsTheme.white,
+        color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(16),
         border: isMain 
             ? Border.all(color: HimsTheme.primaryBlue.withOpacity(0.3), width: 2)
@@ -768,7 +769,7 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
                 Text(
                   medicine.manufacturer ?? 'Производитель не указан',
                   style: TextStyle(
-                    color: HimsTheme.grayMedium,
+                    color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6),
                     fontSize: 13,
                   ),
                 ),
@@ -871,16 +872,16 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
       ),
       MedicineCategory(
         id: 'fever',
-        name: 'Жар',
+        name: 'Температура',
         icon: Icons.thermostat,
         color: const Color(0xFFE74C3C),
         productCount: 0,
         medicines: [],
       ),
       MedicineCategory(
-        id: 'painkillers',
-        name: 'Обезболивающие и НПВС',
-        icon: Icons.medication,
+        id: 'pain',
+        name: 'Обезболивающие',
+        icon: Icons.healing,
         color: const Color(0xFF4A90E2),
         productCount: 0,
         medicines: [],
@@ -890,24 +891,24 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
+        Text(
           'Категории',
           style: TextStyle(
             fontSize: 22,
             fontWeight: FontWeight.w700,
-            color: HimsTheme.black,
+            color: Theme.of(context).colorScheme.onSurface,
           ),
         ),
         const SizedBox(height: 16),
         SizedBox(
-          height: 100,
+          height: 125,
           child: ListView.builder(
             scrollDirection: Axis.horizontal,
             itemCount: categories.length,
             itemBuilder: (context, index) {
               final category = categories[index];
               return Container(
-                width: 80,
+                width: 110,
                 margin: const EdgeInsets.only(right: 12),
                 child: Material(
                   color: Colors.transparent,
@@ -927,8 +928,8 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Container(
-                            width: 44,
-                            height: 44,
+                            width: 50,
+                            height: 50,
                             decoration: BoxDecoration(
                               color: category.color.withOpacity(0.15),
                               shape: BoxShape.circle,
@@ -936,7 +937,7 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
                             child: Icon(
                               category.icon,
                               color: category.color,
-                              size: 24,
+                              size: 26,
                             ),
                           ),
                           const SizedBox(height: 8),
@@ -976,37 +977,29 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
+            Text(
               'Выгодные предложения',
               style: TextStyle(
                 fontSize: 22,
                 fontWeight: FontWeight.w700,
-                color: HimsTheme.black,
+                color: Theme.of(context).colorScheme.onSurface,
               ),
             ),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-              decoration: BoxDecoration(
-                color: Colors.orange,
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: const Text(
-                'SALE',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 11,
-                  fontWeight: FontWeight.w800,
-                ),
+            Text(
+              'Лучшее соотношение цены и качества',
+              style: TextStyle(
+                fontSize: 12,
+                color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6),
               ),
             ),
           ],
         ),
         const SizedBox(height: 16),
         SizedBox(
-          height: 200,
+          height: 320,
           child: medicines.isEmpty
               ? _buildPlaceholderOffers(colors)
               : ListView.builder(
@@ -1015,9 +1008,9 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
                   itemBuilder: (context, index) {
                     final medicine = medicines[index];
                     final color = colors[index % colors.length];
-                    final discount = [30, 33, 25][index % 3];
-                    final oldPrice = ((medicine.price ?? 0) * 1.3).toInt();
-                    
+                    final discount = medicine.discountPercent ?? 0;
+                    final oldPrice = medicine.oldPrice?.toInt() ?? ((medicine.price ?? 0) * 1.3).toInt();
+
                     return _OfferCard(
                       medicine: medicine,
                       color: color,
@@ -1225,77 +1218,220 @@ class _OfferCard extends StatelessWidget {
               ),
             );
           },
-          borderRadius: BorderRadius.circular(20),
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Скидочный бейдж
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: color,
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Text(
-                    '-$discount%',
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                // Название
-                Text(
-                  medicine.name ?? 'Без названия',
-                  style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w700,
-                    color: HimsTheme.black,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                const SizedBox(height: 4),
-                // Описание
-                Text(
-                  medicine.description ?? '',
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: HimsTheme.grayMedium,
-                  ),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                const Spacer(),
-                // Цены
-                Row(
-                  children: [
-                    Text(
-                      '${medicine.price?.toInt() ?? 0} ₸',
-                      style: TextStyle(
-                        color: color,
-                        fontWeight: FontWeight.w700,
-                        fontSize: 16,
+          borderRadius: BorderRadius.circular(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Фото лекарства
+              Expanded(
+                flex: 3,
+                child: ClipRRect(
+                  borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
+                  child: Container(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [
+                          color.withOpacity(0.2),
+                          color.withOpacity(0.05),
+                        ],
                       ),
                     ),
-                    const SizedBox(width: 6),
-                    Text(
-                      '$oldPrice',
-                      style: const TextStyle(
-                        color: HimsTheme.grayMedium,
-                        fontWeight: FontWeight.w400,
-                        fontSize: 12,
-                        decoration: TextDecoration.lineThrough,
-                      ),
-                    ),
-                  ],
+                    child: medicine.imageUrl != null && medicine.imageUrl!.isNotEmpty
+                        ? Padding(
+                            padding: const EdgeInsets.all(12),
+                            child: Image.network(
+                              medicine.imageUrl!,
+                              fit: BoxFit.contain,
+                            ),
+                          )
+                        : Icon(
+                            Icons.medication,
+                            size: 48,
+                            color: color.withOpacity(0.4),
+                          ),
+                  ),
                 ),
-              ],
-            ),
+              ),
+              // Информация о лекарстве
+              Expanded(
+                flex: 4,
+                child: Padding(
+                  padding: const EdgeInsets.all(8),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // Категория
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+                        decoration: BoxDecoration(
+                          color: color.withOpacity(0.15),
+                          borderRadius: BorderRadius.circular(5),
+                        ),
+                        child: Text(
+                          medicine.category ?? 'Общее',
+                          style: TextStyle(
+                            color: color,
+                            fontSize: 8,
+                            fontWeight: FontWeight.w600,
+                            letterSpacing: 0.3,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      // Название
+                      Text(
+                        medicine.name ?? 'Без названия',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          color: Theme.of(context).colorScheme.onSurface,
+                          height: 1.1,
+                        ),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      const SizedBox(height: 3),
+                      // Активное вещество
+                      if (medicine.activeSubstances != null && medicine.activeSubstances!.isNotEmpty)
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+                          decoration: BoxDecoration(
+                            color: Theme.of(context).colorScheme.secondaryContainer.withOpacity(0.3),
+                            borderRadius: BorderRadius.circular(4),
+                          ),
+                          child: Text(
+                            medicine.activeSubstances!.first,
+                            style: TextStyle(
+                              fontSize: 7,
+                              color: Theme.of(context).colorScheme.onSecondaryContainer,
+                              fontWeight: FontWeight.w500,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      const SizedBox(height: 3),
+                      // Форма выпуска и дозировка в одной строке
+                      if (medicine.form != null && medicine.form!.isNotEmpty || medicine.dosage != null && medicine.dosage!.isNotEmpty)
+                        Row(
+                          children: [
+                            if (medicine.form != null && medicine.form!.isNotEmpty) ...[
+                              Icon(
+                                Icons.category,
+                                size: 8,
+                                color: Theme.of(context).colorScheme.onSurface.withOpacity(0.5),
+                              ),
+                              const SizedBox(width: 2),
+                              Expanded(
+                                child: Text(
+                                  medicine.form!,
+                                  style: TextStyle(
+                                    fontSize: 7,
+                                    color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6),
+                                  ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                            ],
+                            if (medicine.dosage != null && medicine.dosage!.isNotEmpty) ...[
+                              Icon(
+                                Icons.science,
+                                size: 8,
+                                color: Theme.of(context).colorScheme.onSurface.withOpacity(0.5),
+                              ),
+                              const SizedBox(width: 2),
+                              Expanded(
+                                child: Text(
+                                  medicine.dosage!,
+                                  style: TextStyle(
+                                    fontSize: 7,
+                                    color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6),
+                                  ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
+                      const SizedBox(height: 2),
+                      // Производитель
+                      Row(
+                        children: [
+                          Icon(
+                            Icons.business,
+                            size: 8,
+                            color: Theme.of(context).colorScheme.onSurface.withOpacity(0.5),
+                          ),
+                          const SizedBox(width: 2),
+                          Expanded(
+                            child: Text(
+                              medicine.manufacturer ?? '',
+                              style: TextStyle(
+                                fontSize: 7,
+                                color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6),
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const Spacer(),
+                      // Кнопка "Подробнее"
+                      SizedBox(
+                        width: double.infinity,
+                        child: ElevatedButton(
+                          onPressed: () {
+                            final medicineDetail = MedicineDetail(
+                              id: medicine.id,
+                              name: medicine.name ?? 'Без названия',
+                              activeIngredient: medicine.activeIngredient ?? '',
+                              form: medicine.form ?? 'Таблетки',
+                              dosage: medicine.dosage ?? '',
+                              manufacturer: medicine.manufacturer ?? '',
+                              country: medicine.country ?? '',
+                              description: medicine.description ?? '',
+                              rating: medicine.rating ?? 0.0,
+                              reviewCount: medicine.reviewCount ?? 0,
+                              isPrescription: medicine.isPrescription ?? false,
+                              inStock: medicine.inStock ?? true,
+                              imageUrl: medicine.imageUrl ?? '',
+                              price: medicine.price ?? 0.0,
+                              oldPrice: oldPrice.toDouble(),
+                            );
+                            Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (_) => _OfferDetailPage(medicine: medicineDetail),
+                              ),
+                            );
+                          },
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: color,
+                            foregroundColor: Colors.white,
+                            padding: const EdgeInsets.symmetric(vertical: 5),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(5),
+                            ),
+                            elevation: 0,
+                          ),
+                          child: Text(
+                            'Подробнее',
+                            style: TextStyle(
+                              fontSize: 9,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
       ),
@@ -1378,7 +1514,7 @@ class _OfferCardWithImageState extends State<_OfferCardWithImage> {
           end: Alignment.bottomRight,
           colors: [
             color.withOpacity(0.15),
-            HimsTheme.white,
+            Theme.of(context).colorScheme.surface,
           ],
         ),
         borderRadius: BorderRadius.circular(20),
@@ -1448,10 +1584,10 @@ class _OfferCardWithImageState extends State<_OfferCardWithImage> {
                 // Название
                 Text(
                   offer['name'] as String,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontWeight: FontWeight.w700,
                     fontSize: 16,
-                    color: HimsTheme.black,
+                    color: Theme.of(context).colorScheme.onSurface,
                   ),
                 ),
                 const SizedBox(height: 4),
@@ -1469,8 +1605,8 @@ class _OfferCardWithImageState extends State<_OfferCardWithImage> {
                     const SizedBox(width: 6),
                     Text(
                       '${offer['oldPrice']}',
-                      style: const TextStyle(
-                        color: HimsTheme.grayMedium,
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6),
                         fontWeight: FontWeight.w400,
                         fontSize: 12,
                         decoration: TextDecoration.lineThrough,

@@ -65,22 +65,37 @@ class _LoginPageState extends State<LoginPage> {
               children: [
                 const SizedBox(height: 60),
                 
-                // Logo/Title
+                // Logo
+                Container(
+                  width: 80,
+                  height: 80,
+                  decoration: BoxDecoration(
+                    color: HimsTheme.lightBlue,
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: const Icon(
+                    Icons.local_pharmacy,
+                    size: 40,
+                    color: HimsTheme.primaryBlue,
+                  ),
+                ),
+                const SizedBox(height: 24),
                 const Text(
-                  'DariVIEW',
+                  'Добро пожаловать',
                   style: TextStyle(
-                    fontSize: 32,
+                    fontSize: 28,
                     fontWeight: FontWeight.bold,
                     color: HimsTheme.black,
+                    letterSpacing: -0.5,
                   ),
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 8),
                 const Text(
-                  'Добро пожаловать',
+                  'Войдите, чтобы продолжить',
                   style: TextStyle(
                     fontSize: 16,
-                    color: HimsTheme.grayDark,
+                    color: HimsTheme.grayMedium,
                   ),
                   textAlign: TextAlign.center,
                 ),
@@ -93,6 +108,7 @@ class _LoginPageState extends State<LoginPage> {
                   decoration: const InputDecoration(
                     labelText: 'Email',
                     hintText: 'your@email.com',
+                    prefixIcon: Icon(Icons.email_outlined, color: HimsTheme.grayMedium),
                   ),
                   validator: (value) {
                     if (value == null || value.isEmpty) {
@@ -113,11 +129,13 @@ class _LoginPageState extends State<LoginPage> {
                   decoration: InputDecoration(
                     labelText: 'Пароль',
                     hintText: 'Введите пароль',
+                    prefixIcon: const Icon(Icons.lock_outlined, color: HimsTheme.grayMedium),
                     suffixIcon: IconButton(
                       icon: Icon(
                         _obscurePassword
                             ? Icons.visibility_outlined
                             : Icons.visibility_off_outlined,
+                        color: HimsTheme.grayMedium,
                       ),
                       onPressed: () {
                         setState(() {
@@ -142,7 +160,7 @@ class _LoginPageState extends State<LoginPage> {
                 ElevatedButton(
                   onPressed: authProvider.isLoading ? null : _handleLogin,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: HimsTheme.black,
+                    backgroundColor: HimsTheme.primaryBlue,
                     foregroundColor: HimsTheme.white,
                     padding: const EdgeInsets.symmetric(vertical: 16),
                     shape: RoundedRectangleBorder(
@@ -189,7 +207,7 @@ class _LoginPageState extends State<LoginPage> {
                       child: const Text(
                         'Зарегистрироваться',
                         style: TextStyle(
-                          color: HimsTheme.black,
+                          color: HimsTheme.primaryBlue,
                           fontWeight: FontWeight.w600,
                         ),
                       ),

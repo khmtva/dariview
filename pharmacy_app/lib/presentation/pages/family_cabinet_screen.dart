@@ -16,7 +16,7 @@ class _FamilyCabinetScreenState extends State<FamilyCabinetScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: HimsTheme.white,
+      backgroundColor: Theme.of(context).colorScheme.surface,
       body: SafeArea(
         child: Column(
           children: [
@@ -26,12 +26,12 @@ class _FamilyCabinetScreenState extends State<FamilyCabinetScreen>
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
+                  Text(
                     'Семейная аптечка',
                     style: TextStyle(
                       fontSize: 28,
                       fontWeight: FontWeight.w800,
-                      color: HimsTheme.black,
+                      color: Theme.of(context).colorScheme.onSurface,
                     ),
                   ),
                   const SizedBox(height: 8),
@@ -39,7 +39,7 @@ class _FamilyCabinetScreenState extends State<FamilyCabinetScreen>
                     'Управляйте напоминаниями о приеме лекарств',
                     style: TextStyle(
                       fontSize: 16,
-                      color: HimsTheme.grayMedium,
+                      color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6),
                       fontWeight: FontWeight.w500,
                     ),
                   ),
@@ -72,41 +72,7 @@ class _RemindersTabState extends State<_RemindersTab> {
   @override
   void initState() {
     super.initState();
-    reminders = [
-      MedicineReminder(
-        id: '1',
-        medicineName: 'Ибупрофен',
-        dosage: '400мг',
-        times: ['08:00', '20:00'],
-        startDate: '01.03.2026',
-        endDate: '15.03.2026',
-        isActive: true,
-        familyMember: 'Мама',
-        completedDoses: 1,
-      ),
-      MedicineReminder(
-        id: '2',
-        medicineName: 'Парацетамол',
-        dosage: '500мг',
-        times: ['09:00', '21:00'],
-        startDate: '05.03.2026',
-        endDate: '10.03.2026',
-        isActive: false,
-        familyMember: 'Папа',
-        completedDoses: 0,
-      ),
-      MedicineReminder(
-        id: '3',
-        medicineName: 'Витамин D',
-        dosage: '1000 МЕ',
-        times: ['10:00'],
-        startDate: '01.03.2026',
-        endDate: '31.03.2026',
-        isActive: true,
-        familyMember: 'Ребенок',
-        completedDoses: 1,
-      ),
-    ];
+    reminders = [];
   }
 
   void _toggleReminder(String id, bool isActive) {
@@ -142,6 +108,220 @@ class _RemindersTabState extends State<_RemindersTab> {
       const SnackBar(
         content: Text('Доза отмечена как принятая!'),
         backgroundColor: Colors.green,
+      ),
+    );
+  }
+
+  void _showMedicineSelectionDialog(BuildContext context) {
+    // Mock список лекарств - в реальном приложении будет из API
+    final medicines = [
+      'Ибупрофен',
+      'Парацетамол',
+      'Аспирин',
+      'Амоксициллин',
+      'Витамин C',
+      'Витамин D',
+      'Цитрамон',
+      'Нурофен',
+      'Панадол',
+    ];
+
+    final customMedicineController = TextEditingController();
+
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Выберите лекарство'),
+        content: SizedBox(
+          width: double.maxFinite,
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // TextField для самозаполнения
+                TextField(
+                  controller: customMedicineController,
+                  decoration: InputDecoration(
+                    labelText: 'Или введите название лекарства',
+                    prefixIcon: const Icon(Icons.edit, color: HimsTheme.primaryBlue),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(8),
+                      borderSide: const BorderSide(color: HimsTheme.primaryBlue),
+                    ),
+                  ),
+                  onSubmitted: (value) {
+                    if (value.trim().isNotEmpty) {
+                      Navigator.pop(context);
+                      _showAddReminderDialog(context, value.trim());
+                    }
+                  },
+                ),
+                const SizedBox(height: 16),
+                const Divider(),
+                const SizedBox(height: 8),
+                Text(
+                  'Популярные лекарства:',
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                // Список популярных лекарств
+                ListView.builder(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  itemCount: medicines.length,
+                  itemBuilder: (context, index) {
+                    return ListTile(
+                      leading: const Icon(Icons.medication, color: HimsTheme.primaryBlue),
+                      title: Text(medicines[index]),
+                      onTap: () {
+                        Navigator.pop(context);
+                        _showAddReminderDialog(context, medicines[index]);
+                      },
+                    );
+                  },
+                ),
+              ],
+            ),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Отмена'),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              if (customMedicineController.text.trim().isNotEmpty) {
+                Navigator.pop(context);
+                _showAddReminderDialog(context, customMedicineController.text.trim());
+              }
+            },
+            child: const Text('Продолжить'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showAddReminderDialog(BuildContext context, String medicineName) {
+    final dosageController = TextEditingController();
+    final familyMemberController = TextEditingController();
+    List<String> times = [];
+
+    showDialog(
+      context: context,
+      builder: (context) => StatefulBuilder(
+        builder: (context, setDialogState) => AlertDialog(
+          title: Text('Добавить напоминание: $medicineName'),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                TextField(
+                  controller: dosageController,
+                  decoration: const InputDecoration(
+                    labelText: 'Дозировка',
+                    prefixIcon: Icon(Icons.medication),
+                    border: OutlineInputBorder(),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                TextField(
+                  controller: familyMemberController,
+                  decoration: const InputDecoration(
+                    labelText: 'Член семьи',
+                    prefixIcon: Icon(Icons.person),
+                    border: OutlineInputBorder(),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                const Text(
+                  'Время приёма:',
+                  style: TextStyle(fontWeight: FontWeight.w600),
+                ),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 8,
+                  children: times.map((time) {
+                    return Chip(
+                      label: Text(time),
+                      deleteIcon: const Icon(Icons.close, size: 18),
+                      onDeleted: () {
+                        setDialogState(() {
+                          times.remove(time);
+                        });
+                      },
+                    );
+                  }).toList(),
+                ),
+                const SizedBox(height: 8),
+                TextButton.icon(
+                  onPressed: () async {
+                    final time = await showTimePicker(
+                      context: context,
+                      initialTime: TimeOfDay.now(),
+                    );
+                    if (time != null) {
+                      setDialogState(() {
+                        times.add(
+                          '${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}',
+                        );
+                      });
+                    }
+                  },
+                  icon: const Icon(Icons.add),
+                  label: const Text('Добавить время'),
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text('Отмена'),
+            ),
+            ElevatedButton.icon(
+              onPressed: () {
+                if (times.isNotEmpty && dosageController.text.isNotEmpty) {
+                  setState(() {
+                    reminders.add(
+                      MedicineReminder(
+                        id: DateTime.now().millisecondsSinceEpoch.toString(),
+                        medicineName: medicineName,
+                        dosage: dosageController.text,
+                        times: times,
+                        startDate: DateTime.now().toString().split(' ')[0],
+                        endDate: DateTime.now().add(const Duration(days: 30)).toString().split(' ')[0],
+                        isActive: true,
+                        familyMember: familyMemberController.text.isNotEmpty
+                            ? familyMemberController.text
+                            : 'Я',
+                        completedDoses: 0,
+                      ),
+                    );
+                  });
+                  Navigator.pop(context);
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text('Напоминание добавлено'),
+                      backgroundColor: Colors.green,
+                    ),
+                  );
+                }
+              },
+              icon: const Icon(Icons.check),
+              label: const Text('Сохранить'),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -350,6 +530,7 @@ class _RemindersTabState extends State<_RemindersTab> {
         icon: LucideIcons.bell,
         title: 'Нет напоминаний',
         subtitle: 'Добавьте первое напоминание о приеме лекарств',
+        onAddReminder: () => _showMedicineSelectionDialog(context),
       );
     }
 
@@ -378,49 +559,83 @@ class _EmptyState extends StatelessWidget {
   final IconData icon;
   final String title;
   final String subtitle;
+  final VoidCallback? onAddReminder;
 
   const _EmptyState({
     required this.icon,
     required this.title,
     required this.subtitle,
+    this.onAddReminder,
   });
 
   @override
   Widget build(BuildContext context) {
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(40),
+        padding: const EdgeInsets.all(32),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Container(
-              width: 80,
-              height: 80,
+              padding: const EdgeInsets.all(24),
               decoration: BoxDecoration(
-                color: HimsTheme.primaryBlue.withOpacity(0.1),
-                borderRadius: BorderRadius.circular(40),
+                color: HimsTheme.lightBlue,
+                shape: BoxShape.circle,
               ),
-              child: Icon(icon, size: 40, color: HimsTheme.primaryBlue),
+              child: Icon(icon, size: 64, color: HimsTheme.primaryBlue),
             ),
             const SizedBox(height: 24),
             Text(
               title,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.w600,
-                color: HimsTheme.black,
+                color: Theme.of(context).colorScheme.onSurface,
               ),
               textAlign: TextAlign.center,
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 12),
             Text(
               subtitle,
-              style: const TextStyle(
-                fontSize: 16,
-                color: HimsTheme.grayMedium,
-                fontWeight: FontWeight.w500,
+              style: TextStyle(
+                fontSize: 14,
+                color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6),
+                height: 1.5,
               ),
               textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 32),
+            Container(
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  colors: [
+                    HimsTheme.primaryBlue,
+                    HimsTheme.secondaryBlue,
+                  ],
+                ),
+                borderRadius: BorderRadius.circular(16),
+                boxShadow: [
+                  BoxShadow(
+                    color: HimsTheme.primaryBlue.withOpacity(0.3),
+                    blurRadius: 12,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
+              ),
+              child: ElevatedButton.icon(
+                onPressed: onAddReminder,
+                icon: const Icon(Icons.add, size: 20),
+                label: const Text('Добавить напоминание'),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.transparent,
+                  foregroundColor: HimsTheme.white,
+                  padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  elevation: 0,
+                ),
+              ),
             ),
           ],
         ),

@@ -1,5 +1,5 @@
 name: pharmacy_app
-description: "A new Flutter project."
+description: "DariVIEW - Мобильное приложение для поиска и распознавания лекарств с помощью камеры. Позволяет искать лекарства по категориям, добавлять в избранное и получать информацию о препаратах."
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
@@ -72,6 +72,10 @@ dependencies:
   
   # Lucide icons for consistent iconography
   lucide_icons: ^0.257.0
+  
+  # App icons and splash screen
+  flutter_launcher_icons: ^0.13.1
+  flutter_native_splash: ^2.3.9
 
 dev_dependencies:
   flutter_test:
@@ -125,3 +129,20 @@ flutter:
   #
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/to/font-from-package
+
+# flutter_launcher_icons configuration
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: "assets/icon/logo.jpeg"
+  adaptive_icon_background: "#2D50FF"
+  adaptive_icon_foreground: "assets/icon/logo.jpeg"
+  adaptive_icon_foreground_inset: 16
+
+# flutter_native_splash configuration
+flutter_native_splash:
+  color: "#2D50FF"
+  image: "assets/icon/logo.jpeg"
+  android: true
+  ios: true
+  web: false

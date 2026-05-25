@@ -26,6 +26,7 @@ class MedicineUiModel {
   final String? contraindications;
   final String? analogReason;
   final int? analogScore;
+  final double? limitRetailPrice;
 
   const MedicineUiModel({
     required this.id,
@@ -54,6 +55,7 @@ class MedicineUiModel {
     this.contraindications,
     this.analogReason,
     this.analogScore,
+    this.limitRetailPrice,
   });
 
   factory MedicineUiModel.fromJson(Map<String, dynamic> json) {
@@ -133,6 +135,7 @@ class MedicineUiModel {
       contraindications: json['contraindications'] as String?,
       analogReason: json['analog_reason'] as String?,
       analogScore: json['analog_score'] as int?,
+      limitRetailPrice: json['limit_retail_price'] as double?,
     );
   }
 
@@ -164,6 +167,7 @@ class MedicineUiModel {
       'contraindications': contraindications,
       'analogReason': analogReason,
       'analogScore': analogScore,
+      'limitRetailPrice': limitRetailPrice,
     };
   }
 

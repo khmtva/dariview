@@ -752,27 +752,27 @@ class _MedicineAnalogsSection extends StatelessWidget {
                                   overflow: TextOverflow.ellipsis,
                                 ),
                                 const SizedBox(height: 4),
-                                Flexible(
-                                  child: Text(
-                                    '${analog.manufacturer}, ${analog.country}',
-                                    style: theme.textTheme.bodySmall?.copyWith(
-                                      color: HimsTheme.grayMedium,
-                                    ),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
+                                Text(
+                                  '${analog.manufacturer}, ${analog.country}',
+                                  style: theme.textTheme.bodySmall?.copyWith(
+                                    color: HimsTheme.grayMedium,
                                   ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
                                 ),
                                 const SizedBox(height: 4),
                                 Row(
                                   children: [
-                                    Icon(
+                                    const Icon(
                                       Icons.star,
                                       size: 14,
                                       color: Colors.amber,
                                     ),
                                     const SizedBox(width: 4),
                                     Text(
-                                      '${analog.rating.toStringAsFixed(1)}',
+                                      analog.rating != null 
+                                        ? analog.rating!.toStringAsFixed(1) 
+                                        : '-',
                                       style: theme.textTheme.bodySmall,
                                     ),
                                   ],

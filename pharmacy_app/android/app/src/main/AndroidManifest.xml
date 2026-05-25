@@ -1,6 +1,17 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Разрешения для камеры -->
+    <uses-permission android:name="android.permission.CAMERA"/>
+    <!-- Разрешения для интернета -->
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
+    <!-- Разрешения для доступа к файлам и галерее -->
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"/>
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE"
+        android:maxSdkVersion="32"/>
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES"/>
+    
     <application
-        android:label="pharmacy_app"
+        android:label="DariVIEW"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity
