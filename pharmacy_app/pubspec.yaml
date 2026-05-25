@@ -141,8 +141,11 @@ flutter_launcher_icons:
 
 # flutter_native_splash configuration
 flutter_native_splash:
-  color: "#2D50FF"
-  image: "assets/icon/logo.jpeg"
+  color: "#FFFFFF"
+  image: "assets/icon/logo_splash.png"
+  android_12:
+    color: "#FFFFFF"
+    image: "assets/icon/logo_splash.png"
   android: true
   ios: true
   web: false

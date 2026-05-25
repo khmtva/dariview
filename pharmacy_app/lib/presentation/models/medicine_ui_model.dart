@@ -1,4 +1,6 @@
 /// UI-модель лекарства для отображения на экране
+import '../../core/constants/app_constants.dart';
+
 class MedicineUiModel {
   final String id;
   final String name;
@@ -108,6 +110,11 @@ class MedicineUiModel {
       symptoms = symptomsList.whereType<String>().toList();
     }
 
+    String? parsedImageUrl = json['image_url'] ?? json['imageUrl'] as String?;
+    if (parsedImageUrl != null && parsedImageUrl.isNotEmpty && !parsedImageUrl.startsWith('http')) {
+      parsedImageUrl = '${AppConstants.imageBaseUrl}$parsedImageUrl';
+    }
+
     return MedicineUiModel(
       id: (json['id'] ?? '').toString(),
       name: (json['name'] ?? '') as String,
@@ -117,7 +124,7 @@ class MedicineUiModel {
       oldPrice: oldPrice,
       stock: stock,
       description: json['description'] as String?,
-      imageUrl: json['image_url'] ?? json['imageUrl'] as String?,
+      imageUrl: parsedImageUrl,
       imageFit: (json['image_fit'] ?? json['imageFit'] as String?) ?? 'contain',
       activeIngredient: json['active_ingredient'] ?? json['activeIngredient'] ?? '',
       dosage: json['dosage'] ?? '',

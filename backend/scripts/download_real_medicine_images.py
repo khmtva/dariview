@@ -4,6 +4,7 @@ from pymongo import MongoClient
 from urllib.parse import quote
 import time
 import re
+from PIL import Image, ImageDraw, ImageFont
 
 # Подключение к MongoDB
 MONGO_URI = "mongodb://localhost:27017"
@@ -24,45 +25,55 @@ def get_medicines_from_db():
         print(f"❌ Ошибка подключения к базе данных: {e}")
         return []
 
-def search_medicine_image(medicine_name, active_ingredient=None, manufacturer=None):
-    """Ищет изображение лекарства через Unsplash API"""
-    # API ключ Unsplash (бесплатный)
-    # Для реального использования нужно зарегистрироваться на unsplash.com
-    UNSPLASH_ACCESS_KEY = "YOUR_UNSPLASH_ACCESS_KEY"
+def generate_placeholder_image(medicine_name, width=300, height=200):
+    """Генерирует заглушку изображения локально"""
+    # Создаем изображение с градиентным фоном
+    img = Image.new('RGB', (width, height), color='#00897B')
+    draw = ImageDraw.Draw(img)
     
-    if UNSPLASH_ACCESS_KEY == "YOUR_UNSPLASH_ACCESS_KEY":
-        # Если нет API ключа, используем placeholder
-        return f"https://via.placeholder.com/300x200/00897B/FFFFFF?text={quote(medicine_name)}"
+    # Рисуем градиент
+    for y in range(height):
+        r = int(0 + (255 - 0) * y / height)
+        g = int(137 + (255 - 137) * y / height)
+        b = int(123 + (255 - 123) * y / height)
+        draw.line([(0, y), (width, y)], fill=(r, g, b))
     
-    # Формируем поисковый запрос
-    search_query = medicine_name
-    if active_ingredient:
-        search_query += f" {active_ingredient}"
-    if manufacturer:
-        search_query += f" {manufacturer}"
-    
+    # Добавляем текст
     try:
-        url = f"https://api.unsplash.com/search/photos"
-        params = {
-            "query": search_query,
-            "per_page": 1,
-            "orientation": "landscape"
-        }
-        headers = {
-            "Authorization": f"Client-ID {UNSPLASH_ACCESS_KEY}"
-        }
-        
-        response = requests.get(url, params=params, headers=headers, timeout=10)
-        response.raise_for_status()
-        
-        data = response.json()
-        if data["results"] and len(data["results"]) > 0:
-            return data["results"][0]["urls"]["regular"]
-    except Exception as e:
-        print(f"⚠️  Ошибка поиска изображения для {medicine_name}: {e}")
+        # Пытаемся использовать системный шрифт
+        font = ImageFont.truetype("arial.ttf", 20)
+    except:
+        # Если шрифт не найден, используем шрифт по умолчанию
+        font = ImageFont.load_default()
     
-    # Fallback на placeholder
-    return f"https://via.placeholder.com/300x200/00897B/FFFFFF?text={quote(medicine_name)}"
+    # Разбиваем текст на строки если он слишком длинный
+    text = medicine_name
+    if len(text) > 20:
+        words = text.split()
+        lines = []
+        current_line = ""
+        for word in words:
+            if len(current_line) + len(word) + 1 <= 20:
+                current_line += (" " if current_line else "") + word
+            else:
+                if current_line:
+                    lines.append(current_line)
+                current_line = word
+        if current_line:
+            lines.append(current_line)
+    else:
+        lines = [text]
+    
+    # Рисуем текст по центру
+    y_offset = height // 2 - (len(lines) * 25) // 2
+    for line in lines:
+        bbox = draw.textbbox((0, 0), line, font=font)
+        text_width = bbox[2] - bbox[0]
+        x = (width - text_width) // 2
+        draw.text((x, y_offset), line, fill='white', font=font)
+        y_offset += 25
+    
+    return img
 
 def download_real_images():
     """Скачивает реальные изображения лекарств из базы данных"""
@@ -103,31 +114,24 @@ def download_real_images():
             skipped_count += 1
             continue
         
-        # Ищем изображение
-        print(f"🔍 Ищу изображение для: {medicine_name}")
-        image_url = search_medicine_image(medicine_name, active_ingredient, manufacturer)
+        # Генерируем изображение локально
+        print(f"🎨 Генерирую изображение для: {medicine_name}")
         
         try:
-            print(f"⬇️  Скачиваю: {medicine_name} -> {filename}")
-            
-            # Скачиваем изображение
-            response = requests.get(image_url, timeout=10)
-            response.raise_for_status()
+            # Генерируем заглушку
+            img = generate_placeholder_image(medicine_name)
             
             # Сохраняем файл
-            with open(filepath, 'wb') as f:
-                f.write(response.content)
+            img.save(filepath, 'JPEG')
             
             print(f"✅ Сохранено: {filename}")
             downloaded_count += 1
             
-            # Небольшая задержка между запросами
-            time.sleep(0.5)
+            # Небольшая задержка между генерациями
+            time.sleep(0.1)
             
-        except requests.RequestException as e:
-            print(f"❌ Ошибка при скачивании {medicine_name}: {e}")
         except Exception as e:
-            print(f"❌ Неизвестная ошибка для {medicine_name}: {e}")
+            print(f"❌ Ошибка при генерации {medicine_name}: {e}")
     
     print(f"\n📊 Результат: скачано {downloaded_count}, пропущено {skipped_count}, всего {len(medicines)}")
     

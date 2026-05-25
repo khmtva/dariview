@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import '../../core/constants/app_constants.dart';
 
 /// Сущность лекарства (соответствует Product интерфейсу)
 /// Содержит основную информацию о лекарственном средстве
@@ -134,6 +135,11 @@ class Medicine extends Equatable {
 
   /// Фабричный метод из JSON
   factory Medicine.fromJson(Map<String, dynamic> json) {
+    String? parsedImageUrl = json['imageUrl'] ?? json['image_url'];
+    if (parsedImageUrl != null && parsedImageUrl.isNotEmpty && !parsedImageUrl.startsWith('http')) {
+      parsedImageUrl = '${AppConstants.imageBaseUrl}$parsedImageUrl';
+    }
+
     return Medicine(
       id: json['id'] ?? '',
       name: json['name'] ?? '',
@@ -142,7 +148,7 @@ class Medicine extends Equatable {
       country: json['country'] ?? '',
       price: (json['price'] as num?)?.toDouble() ?? 0.0,
       oldPrice: (json['oldPrice'] as num?)?.toDouble(),
-      imageUrl: json['imageUrl'] ?? json['image_url'],
+      imageUrl: parsedImageUrl,
       activeIngredient:
           json['activeIngredient'] ?? json['active_ingredient'] ?? '',
       dosage: json['dosage'] ?? '',

@@ -7,7 +7,8 @@ class AppConstants {
   AppConstants._();
 
   // API константы
-  static const String apiBaseUrl = "http://192.168.8.145:8008/api/v1";
+  static const String apiBaseUrl = "http://10.116.190.211:8008/api/v1";
+  static const String imageBaseUrl = "http://10.116.190.211:8008";
 
   static const String apiVersion = 'v1';
   static const int connectTimeout = 30000; // 30 секунд

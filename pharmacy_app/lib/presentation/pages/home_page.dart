@@ -30,7 +30,6 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
   late TabController _tabController;
   final TextEditingController _searchController = TextEditingController();
   bool _isSearchMode = false;
-  final String _baseUrl = "http://127.0.0.1:8008";
  
   @override
   void initState() {
@@ -692,11 +691,7 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
             contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             leading: Builder(
               builder: (context) {
-                final imageUrl = medicine.imageUrl != null && medicine.imageUrl!.isNotEmpty
-                    ? (medicine.imageUrl!.startsWith('http') 
-                        ? medicine.imageUrl! 
-                        : '$_baseUrl${medicine.imageUrl}')
-                    : '';
+                final imageUrl = medicine.imageUrl ?? '';
                 print('DEBUG: Loading image: $imageUrl');
                 
                 if (imageUrl.isEmpty) {
@@ -1244,6 +1239,11 @@ class _OfferCard extends StatelessWidget {
                             child: Image.network(
                               medicine.imageUrl!,
                               fit: BoxFit.contain,
+                              errorBuilder: (context, error, stackTrace) => Icon(
+                                Icons.medication,
+                                size: 48,
+                                color: color.withOpacity(0.4),
+                              ),
                             ),
                           )
                         : Icon(
