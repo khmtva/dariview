@@ -76,23 +76,37 @@ class MedicineService:
 
         # Поиск картинки лекарства
         med_name = str(doc.get('name', 'default')).strip().lower()
+        med_name_nospace = med_name.replace(' ', '').replace('-', '')
         first_word = med_name.split(' ')[0]
         
         current_dir = os.path.dirname(os.path.abspath(__file__))
         uploads_dir = os.path.normpath(os.path.join(current_dir, "..", "uploads"))
         
         found_file = None
-        for name_to_check in [med_name, first_word]:
+        for name_to_check in [med_name, med_name_nospace, first_word]:
             for ext in ['.jpg', '.png', '.jpeg', '.webp']:
                 if os.path.exists(os.path.join(uploads_dir, f"{name_to_check}{ext}")):
                     found_file = f"{name_to_check}{ext}"
                     break
-            if found_file: break
+            if found_file:
+                break
+
+        # Если точное совпадение не найдено, ищем файл начинающийся с first_word
+        if not found_file:
+            try:
+                for f in os.listdir(uploads_dir):
+                    f_lower = f.lower()
+                    f_name = os.path.splitext(f_lower)[0]
+                    if f_name.startswith(first_word) or first_word.startswith(f_name):
+                        found_file = f
+                        break
+            except OSError:
+                pass
 
         if found_file:
-            doc['image_url'] = f"{self.base_url}/uploads/{urllib.parse.quote(found_file)}"
+            doc['image_url'] = f"/uploads/{urllib.parse.quote(found_file)}"
         else:
-            doc['image_url'] = f"{self.base_url}/uploads/default.png"
+            doc['image_url'] = "/uploads/default.png"
 
         return doc
 
