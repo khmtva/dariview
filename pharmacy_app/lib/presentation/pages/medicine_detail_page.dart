@@ -303,7 +303,7 @@ class _MedicineHeaderSectionState extends State<_MedicineHeaderSection> {
     
     // Формируем полный URL с baseUrl если нужно
     final String? imageUrl = rawImageUrl != null && rawImageUrl.isNotEmpty
-        ? (rawImageUrl.startsWith('http') ? rawImageUrl : '${AppConstants.apiBaseUrl}$rawImageUrl')
+        ? (rawImageUrl.startsWith('http') ? rawImageUrl : '${AppConstants.imageBaseUrl}$rawImageUrl')
         : null;
  
     return Column(

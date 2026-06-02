@@ -692,8 +692,6 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
             leading: Builder(
               builder: (context) {
                 final imageUrl = medicine.imageUrl ?? '';
-                print('DEBUG: Loading image: $imageUrl');
-                
                 if (imageUrl.isEmpty) {
                   return Container(
                     width: 48,
@@ -725,7 +723,6 @@ class _HomePageState extends State<HomePage> with SingleTickerProviderStateMixin
                     height: 48,
                     fit: BoxFit.cover,
                     errorBuilder: (ctx, err, _) {
-                      print('DEBUG: Image error for $imageUrl: $err');
                       return Container(
                         width: 48,
                         height: 48,
@@ -1655,7 +1652,7 @@ class _OfferDetailPage extends StatelessWidget {
                 final imageUrl = rawImageUrl.isNotEmpty
                     ? (rawImageUrl.startsWith('http') 
                         ? rawImageUrl 
-                        : '${AppConstants.apiBaseUrl}$rawImageUrl')
+                        : '${AppConstants.imageBaseUrl}$rawImageUrl')
                     : '';
                 
                 if (imageUrl.isEmpty) {
